@@ -20,7 +20,7 @@ let players=mem.get('btvn-players',{}),log=mem.get('btvn-log',{}),who='';
 {const w=ses.get('btvn-who');if(w&&players[w])who=w}
 const nameNow=()=>players[who]?.name||'';
 const tries=key=>log[who]?.[key]||[];
-const best=key=>tries(key).reduce((a,x)=>x.st===null||x.st>(a?.st??-1)?x:a,null);
+const last=key=>tries(key).slice(-1)[0]||null; // the teacher only wants the latest attempt
 function save(key,x){const L=((log[who]??={})[key]??=[]);L.push({t:Date.now(),...x});L.splice(0,Math.max(0,L.length-KEEP));mem.set('btvn-log',log)}
 const when=t=>new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
 
@@ -105,13 +105,13 @@ function pageLesson(){chrome(`${U.t} · ${LS.t} · <span class="zh">${LS.zh}</sp
   app.innerHTML=crumb([[U.id,U.t],[0,LS.t]])+`<div class="units">${LS.texts.map(t=>{const d=[U.id,LS.id,t.id].join('-');return box(d,t.img,t.t,`<span class="zh">${esc(t.vi)}</span>`,[d],1)}).join('')}</div>`;pills()}
 const headT=()=>`${U.t} · ${LS.t} · <span class="zh">${LS.zh}</span> · ${T.t}`;
 function pageText(D){chrome(headT());
-  app.innerHTML=crumb([[U.id,U.t],[U.id+'-'+LS.id,LS.t],[0,T.t]])+`<div class="card"><h1>Bài tập ${T.t}</h1><p class="muted">Con làm lần lượt từng bài. Làm lại được nhiều lần, web giữ điểm cao nhất.</p></div>
-  <div class="menu">${D.games.map(g=>{const b=best(DIR+'/'+g.k),n=tries(DIR+'/'+g.k).length;return`<a href="#${DIR}-${g.k}"><span class="n zh" style="background:${g.c}">${g.n}</span><span><b>${g.t}</b><span>${g.d}</span><span style="display:block">${b?`${b.st===null?esc(b.score):`${stars5(b.st)}<br>Cao nhất: ${esc(b.score)}`} · đã làm ${n} lần`:'Chưa làm'}</span></span></a>`}).join('')}</div>
+  app.innerHTML=crumb([[U.id,U.t],[U.id+'-'+LS.id,LS.t],[0,T.t]])+`<div class="card"><h1>Bài tập ${T.t}</h1><p class="muted">Con làm lần lượt từng bài. Làm lại thì cô nhận kết quả của lần làm cuối.</p></div>
+  <div class="menu">${D.games.map(g=>{const b=last(DIR+'/'+g.k),n=tries(DIR+'/'+g.k).length;return`<a href="#${DIR}-${g.k}"><span class="n zh" style="background:${g.c}">${g.n}</span><span><b>${g.t}</b><span>${g.d}</span><span style="display:block">${b?`${b.st===null?esc(b.score):`${stars5(b.st)}<br>Lần cuối: ${esc(b.score)}`} · đã làm ${n} lần`:'Chưa làm'}</span></span></a>`}).join('')}</div>
   ${D.games.every(g=>tries(DIR+'/'+g.k).length)?`<a class="big go send" href="#${DIR}-${SUM}">Xem kết quả và gửi cho cô ➜</a>`:''}`}
 async function pageResults(){chrome('Kết quả của con');
   let h='';
   for(const u of CAT.units)for(const l of u.lessons)for(const t of l.texts){const d=[u.id,l.id,t.id].join('-');let D;try{D=await load(d)}catch(e){continue}
-    h+=`<div class="card"><h2>${u.t} · ${l.t} · ${t.t}</h2>${D.games.map(g=>{const a=tries(d+'/'+g.k),b=best(d+'/'+g.k);return`<div class="att"><b>${g.t}</b><br>${a.length?`${b.st===null?esc(b.score):`${stars5(b.st)} Cao nhất: ${esc(b.score)}`}<details><summary>Xem ${a.length} lần làm</summary>${a.slice().reverse().map(x=>`<p><b>${when(x.t)}</b>: ${esc(x.score)}${x.wrong?.length?`<br>Cần xem lại:</p><ul class="zh">${x.wrong.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:'</p>'}`).join('')}</details>`:'<span class="muted">Chưa làm</span>'}</div>`}).join('')}</div>`}
+    h+=`<div class="card"><h2>${u.t} · ${l.t} · ${t.t}</h2>${D.games.map(g=>{const a=tries(d+'/'+g.k),b=last(d+'/'+g.k);return`<div class="att"><b>${g.t}</b><br>${a.length?`${b.st===null?esc(b.score):`${stars5(b.st)} Lần cuối: ${esc(b.score)}`}<details><summary>Xem ${a.length} lần làm</summary>${a.slice().reverse().map(x=>`<p><b>${when(x.t)}</b>: ${esc(x.score)}${x.wrong?.length?`<br>Cần xem lại:</p><ul class="zh">${x.wrong.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:'</p>'}`).join('')}</details>`:'<span class="muted">Chưa làm</span>'}</div>`}).join('')}</div>`}
   if(location.hash!=='#ket-qua')return;
   app.innerHTML=crumb([[0,'Kết quả']])+`<div class="card"><h1>${esc(nameNow())}</h1><p class="muted">Điểm được lưu trên máy này. Con dùng máy khác thì điểm bắt đầu lại từ đầu.</p></div>`+h}
 
@@ -256,7 +256,11 @@ const kv={db:null,open(){return this.db??=new Promise((ok,no)=>{const r=indexedD
 /* outbox: a recording stays on the phone until the teacher's side says it has it, so a bad connection loses nothing */
 const outbox=new Map,boxState=id=>outbox.get(id)?.state||((mem.get('btvn-sent')||[]).includes(id)?'ok':'bad');let sending=false,again=0,onBox=null;
 const b64=b=>new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(b)});
-function queue(blob,meta){const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),o={id,blob,meta,state:'wait'};outbox.set(id,o);kv.run('readwrite',s=>s.put({id,blob,meta}));pump();return id}
+const DEV=mem.get('btvn-may')||Math.random().toString(36).slice(2,8).padEnd(6,'0');mem.set('btvn-may',DEV);
+const sameWork=(a,b)=>['kind','name','lesson','no'].every(k=>a.meta[k]===b.meta[k]);
+const forget=o=>{outbox.delete(o.id);kv.run('readwrite',s=>s.delete(o.id))};
+function queue(blob,meta){for(const x of[...outbox.values()])if(/wait|retry/.test(x.state)&&sameWork(x,{meta}))forget(x);
+  const id=DEV+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),o={id,blob,meta,state:'wait'};outbox.set(id,o);kv.run('readwrite',s=>s.put({id,blob,meta}));pump();return id}
 async function pump(){
   if(sending)return;sending=true;clearTimeout(again);let bad=0;
   for(const o of[...outbox.values()]){if(o.state!=='wait'&&o.state!=='retry')continue;
@@ -264,6 +268,7 @@ async function pump(){
     try{r=await fetch(REC_URL,{method:'POST',body:JSON.stringify(o.blob?{id:o.id,...o.meta,type:o.blob.type,data:await b64(o.blob)}:{id:o.id,...o.meta}),signal:c.signal}).then(x=>x.json())}catch(e){}clearTimeout(t);
     if(r?.ok){o.state='ok';mem.set('btvn-sent',[...(mem.get('btvn-sent')||[]),o.id].slice(-300));kv.run('readwrite',s=>s.delete(o.id))}
     else if(/^(size|data)$/.test(r?.why)){o.state='bad';kv.run('readwrite',s=>s.delete(o.id))}
+    else if([...outbox.values()].some(x=>x.state==='wait'&&sameWork(x,o)))forget(o);
     else{o.state='retry';bad++}
     paintBox()}
   sending=false;if([...outbox.values()].some(o=>o.state==='wait'))return pump();
@@ -395,17 +400,17 @@ async function pageSum(D,my){
   if(my!==turn)return;chrome(headT());
   const done=D.games.filter(g=>tries(DIR+'/'+g.k).length),left=D.games.filter(g=>!done.includes(g)),got=rec.filter(r=>r.x);
   const data={lesson:lessonName(),name:nameNow(),done:`${done.length}/${D.games.length}`,rec:sp?`${got.length}/${rec.length}`:'',
-    games:done.map(g=>{const b=best(DIR+'/'+g.k);return{t:g.t,score:b.score,st:b.st,n:tries(DIR+'/'+g.k).length,wrong:b.wrong||[]}})};
+    games:done.map(g=>{const b=last(DIR+'/'+g.k);return{t:g.t,score:g===sp?`Đã thu ${got.length}/${rec.length} câu`:b.score,st:b.st,wrong:b.wrong||[]}})};
   const sig=JSON.stringify([data,got.map(r=>r.x.box)]);
   app.innerHTML=`<div class="top">${backBtn()}</div><div class="card rs"><p class="who">${esc(nameNow())}</p><p class="muted">${U.t} · ${LS.t} · ${T.t}</p><p class="score" style="font-size:28px">Đã làm ${data.done} bài</p></div>
-   ${D.games.map(g=>{const b=best(DIR+'/'+g.k),speak=g===sp;return`<div class="card"><h2>${g.t}</h2>${b?(speak?`<p><b>${esc(b.score)}</b>. Con bấm nghe lại giọng của mình nhé.</p>`:`<p>${stars5(b.st)} <b>${esc(b.score)}</b></p>${b.wrong?.length?`<details><summary>Xem ${b.wrong.length} câu cần ôn lại</summary><ul class="zh">${b.wrong.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></details>`:'<p class="v">Đúng hết ngay lần đầu. Tuyệt vời!</p>'}`):`<p class="x">Con chưa làm bài này.</p>`}
+   ${D.games.map(g=>{const b=last(DIR+'/'+g.k),speak=g===sp;return`<div class="card"><h2>${g.t}</h2>${b?(speak?`<p><b>Đã thu ${got.length}/${rec.length} câu</b>. Con bấm nghe lại giọng của mình nhé.</p>`:`<p>${stars5(b.st)} <b>${esc(b.score)}</b></p>${b.wrong?.length?`<details><summary>Xem ${b.wrong.length} câu cần ôn lại</summary><ul class="zh">${b.wrong.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></details>`:'<p class="v">Đúng hết ngay lần đầu. Tuyệt vời!</p>'}`):`<p class="x">Con chưa làm bài này.</p>`}
     ${speak&&b?rec.map(({q,x},i)=>`<div class="err"><span class="zh">${esc(q.q)}</span> ${x?`<span data-box="${x.box}"></span><audio controls preload="metadata" src="${URL.createObjectURL(x.blob)}" style="width:100%;margin-top:6px"></audio>`:'<span class="x">Con chưa thu</span>'}</div>`).join(''):''}</div>`}).join('')}
    <div class="card" style="text-align:center">${left.length?`<p class="must">Con còn ${left.length} bài chưa làm. Làm hết rồi gửi cô nhé.</p><a class="big go send" href="#${DIR}-${left[0].k}">Bài tiếp theo ➜</a>`:'<button class="big go" id="sendall">Gửi kết quả cho cô</button>'}<p class="saved" id="sendst" role="status" style="margin-top:12px"></p><button class="back hide" id="cp">Chép kết quả để gửi qua Zalo</button></div>`;
   wireBack();
-  const paint=()=>{const b=$('#sendall'),e=$('#sendst');if(!b)return;const last=sentLog()[who]?.[DIR],same=last?.sig===sig,st=same?boxState(last.id):'';
+  const paint=()=>{const b=$('#sendall'),e=$('#sendst');if(!b)return;const sent=sentLog()[who]?.[DIR],same=sent?.sig===sig,st=same?boxState(sent.id):'';
     const wt=got.filter(r=>/wait|sending|retry/.test(boxState(r.x.box))).length;
-    b.disabled=same&&st!=='bad';b.textContent=same&&st==='ok'?'Đã gửi cho cô ✓':same&&st!=='bad'?'Đang gửi…':last?'Gửi lại kết quả mới cho cô':'Gửi kết quả cho cô';
-    e.textContent=st==='ok'?(wt?`Cô đã nhận điểm. Còn ${wt} bản thu đang gửi, con đợi một chút nhé.`:`Cô đã nhận kết quả của con lúc ${when(last.t)}. Con làm tốt lắm!`):/wait|sending/.test(st)?'Đang gửi, con đợi một chút nhé.':st==='retry'?'Mạng yếu, web sẽ tự gửi lại. Con giữ trang này mở nhé.':st==='bad'?'Chưa gửi được. Con bấm gửi lại nhé.':'';
+    b.disabled=same&&st!=='bad';b.textContent=same&&st==='ok'?'Đã gửi cho cô ✓':same&&st!=='bad'?'Đang gửi…':sent?'Gửi lại kết quả mới cho cô':'Gửi kết quả cho cô';
+    e.textContent=st==='ok'?(wt?`Cô đã nhận điểm. Còn ${wt} bản thu đang gửi, con đợi một chút nhé.`:`Cô đã nhận kết quả của con lúc ${when(sent.t)}. Con làm tốt lắm!`):/wait|sending/.test(st)?'Đang gửi, con đợi một chút nhé.':st==='retry'?'Mạng yếu, web sẽ tự gửi lại. Con giữ trang này mở nhé.':st==='bad'?'Chưa gửi được. Con bấm gửi lại nhé.':'';
     e.classList.toggle('hide',!e.textContent);$('#cp').classList.toggle('hide',!/retry|bad/.test(st))};
   onBox=paint;if(left.length)$('#sendst').classList.add('hide');paintBox();
   $('#sendall')?.addEventListener('click',()=>{const id=queue(null,{kind:'ket-qua',...data}),l=sentLog();(l[who]??={})[DIR]={id,sig,t:Date.now()};mem.set('btvn-nop',l);paint()});
