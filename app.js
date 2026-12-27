@@ -279,20 +279,24 @@ function paintBox(){
 
 const MIME=['audio/mp4;codecs=mp4a.40.2','audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'];
 const askMic=()=>{ses.set('mic',Date.now());snap()},micOk=()=>ses.set('mic',null);
-let tape=null,micErr='';
+let tape=null,micErr='';const deaf=new Set;
 function stopAll(){au.pause();$$('audio').forEach(a=>a.pause());if(tape){tape.drop=true;tape.stop()}}
 async function record(onTick){ // resolves when recording has begun; .done gives {blob,quiet}
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw{name:'NoRecorder'};
   const m=await navigator.mediaDevices.getUserMedia({audio:true});let r,cx,peak=0,heard=false,iv,cap;const parts=[],t0=Date.now();
   const off=()=>{clearInterval(iv);clearTimeout(cap);m.getTracks().forEach(t=>t.stop());try{cx?.close()}catch(e){}};
-  try{const type=MIME.find(t=>MediaRecorder.isTypeSupported?.(t));r=new MediaRecorder(m,type?{mimeType:type,audioBitsPerSecond:48000}:{})}catch(e){try{r=new MediaRecorder(m)}catch(e2){off();throw e2}}
   let lev=()=>0;try{cx=new(window.AudioContext||window.webkitAudioContext)();cx.resume();const an=cx.createAnalyser(),d=new Uint8Array(an.fftSize=1024);cx.createMediaStreamSource(m).connect(an);
     lev=()=>{if(cx.state!=='running')return 0;heard=true;an.getByteTimeDomainData(d);let p=0;for(const v of d)p=Math.max(p,Math.abs(v-128)/128);peak=Math.max(peak,p);return p}}catch(e){}
-  const h={drop:false,stop(){if(r.state!=='inactive')r.stop()}};
-  h.done=new Promise(ok=>{r.ondataavailable=e=>{if(e.data?.size)parts.push(e.data)};r.onerror=()=>h.stop();
-    r.onstop=()=>{off();const type=(r.mimeType||parts[0]?.type||'audio/mp4').replace(/^video/,'audio');ok({blob:new Blob(parts,{type}),quiet:heard&&peak<.02,ms:Date.now()-t0})}});
+  // a phone may claim a format and then fail to encode it: if nothing was recorded, carry on with the next format
+  const kinds=[...MIME.filter(t=>!deaf.has(t)&&MediaRecorder.isTypeSupported?.(t)),''];let asked=false,end;
+  const h={drop:false,stop(){asked=true;if(r?.state==='recording'||r?.state==='paused')r.stop()}};
+  h.done=new Promise(ok=>end=ok);
+  const finish=()=>{off();const type=(r?.mimeType||parts[0]?.type||'audio/mp4').replace(/^video/,'audio');end({blob:new Blob(parts,{type}),quiet:heard&&peak<.02,ms:Date.now()-t0})};
+  const begin=k=>{const kind=kinds[k];let over=false;
+    const stopped=()=>{if(over)return;over=true;if(!parts.length&&!asked&&k+1<kinds.length){deaf.add(kind);begin(k+1)}else finish()};
+    try{r=new MediaRecorder(m,kind?{mimeType:kind}:{});r.ondataavailable=e=>{if(e.data?.size)parts.push(e.data)};r.onstop=stopped;r.onerror=()=>setTimeout(stopped,400);r.start()}catch(e){stopped()}};
   m.getTracks().forEach(t=>t.onended=()=>h.stop());
-  r.start();iv=setInterval(()=>onTick(Math.floor((Date.now()-t0)/1000),lev()),120);cap=setTimeout(()=>h.stop(),30000);return h}
+  begin(0);iv=setInterval(()=>onTick(Math.floor((Date.now()-t0)/1000),lev()),120);cap=setTimeout(()=>h.stop(),30000);return h}
 function micHelp(){
   if(INAPP)return`Trong ${APP} máy chưa cho thu âm. Con bấm nút mở bằng ${IOS?'Safari':'Chrome'} ở bên dưới nhé.`;
   if(/NotAllowed|Security/.test(micErr))return IOS?'Micro đang bị chặn. Con bấm nút ở đầu hoặc cuối thanh địa chỉ, chọn Cài đặt trang web, mục Micrô chọn Cho phép, rồi thử lại nhé.':ANDROID?'Micro đang bị chặn. Con bấm biểu tượng bên trái địa chỉ trang, chọn Quyền, bật Micrô, rồi thử lại nhé.':'Micro đang bị chặn. Con bấm biểu tượng bên trái địa chỉ trang, cho phép Micrô, rồi thử lại nhé.';
