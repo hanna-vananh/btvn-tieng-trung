@@ -335,7 +335,7 @@
    "k": "tra-loi",
    "type": "speak",
    "t": "Nghe hỏi, nói trả lời",
-   "d": "Nghe câu hỏi, bấm micro nói câu trả lời, nhận sao",
+   "d": "Nghe câu hỏi, thu âm câu trả lời, gửi cho cô chấm",
    "c": "var(--sun)",
    "n": "说",
    "qs": [

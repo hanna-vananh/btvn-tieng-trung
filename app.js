@@ -20,7 +20,7 @@ let players=mem.get('btvn-players',{}),log=mem.get('btvn-log',{}),who='';
 {const w=ses.get('btvn-who');if(w&&players[w])who=w}
 const nameNow=()=>players[who]?.name||'';
 const tries=key=>log[who]?.[key]||[];
-const best=key=>tries(key).reduce((a,x)=>x.st>(a?.st??-1)?x:a,null);
+const best=key=>tries(key).reduce((a,x)=>x.st===null||x.st>(a?.st??-1)?x:a,null);
 function save(key,x){const L=((log[who]??={})[key]??=[]);L.push({t:Date.now(),...x});L.splice(0,Math.max(0,L.length-KEEP));mem.set('btvn-log',log)}
 const when=t=>new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
 
@@ -60,21 +60,27 @@ const INAPP=HOSTED&&(/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|TikTok|musical_l
 const pageUrl=()=>location.origin+location.pathname+(location.hash.length>1?'?b='+encodeURIComponent(location.hash.slice(1)):'');
 function outUrl(){const u=pageUrl(),bare=u.replace(/^https?:\/\//,'');
   return ANDROID?`intent://${bare}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u)};end`:IOS?'x-safari-https://'+bare:u}
-const outBox=()=>INAPP?`<div class="card out"><p><b>Con đang mở trong ${APP}.</b> Bài nghe và trò chơi vẫn làm bình thường. Để máy thu âm và chấm bài nói, con bấm nút này nhé:</p>
-  <a class="big go send" id="out" href="${esc(outUrl())}">Mở bằng ${IOS?'Safari':'Chrome'}</a>
-  <div class="hide" id="outhow"><p>Nếu chưa chuyển được, con bấm dấu ba chấm ở góc màn hình rồi chọn mở bằng trình duyệt. Hoặc chép link rồi dán vào ${IOS?'Safari':'Chrome'}:</p><input type="text" id="outurl" readonly aria-label="Link bài tập" value="${esc(pageUrl())}"><p><button class="back" id="outcp">Chép link</button></p></div></div>`:'';
-function wireOut(){
-  $('#out')?.addEventListener('click',()=>{stopAll();setTimeout(()=>{if(!document.hidden)$('#outhow')?.classList.remove('hide')},1500)});
-  $('#outcp')?.addEventListener('click',async e=>{const b=e.currentTarget,f=$('#outurl');let ok=false;
+const NOTE='Bắt buộc chuyển sang trình duyệt thì mới thu âm cho cô chấm được.',GO=IOS?'Safari':'Chrome';
+const how=()=>`<div class="hide" data-how><p>Nếu chưa chuyển được, con bấm dấu ba chấm ở góc màn hình rồi chọn mở bằng trình duyệt. Hoặc chép link rồi dán vào ${GO}:</p><input type="text" readonly aria-label="Link bài tập" value="${esc(pageUrl())}"><p><button class="back" data-cplink>Chép link</button></p></div>`;
+const outBox=()=>INAPP?`<div class="card out"><p><b>${NOTE}</b></p><a class="big go send" data-out href="${esc(outUrl())}">Mở bằng ${GO}</a>${how()}</div>`:'';
+function wireOut(root=app){
+  $$('[data-out]',root).forEach(a=>a.addEventListener('click',()=>{stopAll();setTimeout(()=>{if(!document.hidden)$('[data-how]',a.parentElement)?.classList.remove('hide')},1500)}));
+  $$('[data-cplink]',root).forEach(b=>b.addEventListener('click',async()=>{const f=$('input',b.closest('[data-how]'));let ok=false;
     try{await navigator.clipboard.writeText(f.value);ok=true}catch(_){f.focus();f.setSelectionRange(0,999);try{ok=document.execCommand('copy')}catch(_){}}
-    b.textContent=ok?'Đã chép link':'Con nhấn giữ vào link ở trên để chép nhé'});
+    b.textContent=ok?'Đã chép link':'Con nhấn giữ vào link ở trên để chép nhé'}));
+}
+function welcome(){ // asks to move to the real browser as soon as the link is opened inside Zalo
+  if(!INAPP||ses.get('stay'))return;const d=document.createElement('div');d.className='veil';
+  d.innerHTML=`<div class="card pop" role="dialog" aria-modal="true" aria-labelledby="wt"><h2 id="wt">Cho phép mở bằng ${GO} nhé?</h2><p>Con đang mở bài tập trong ${APP}.</p><p class="must">${NOTE}</p>
+   <a class="big go send" data-out href="${esc(outUrl())}">Cho phép</a>${how()}<button class="back" id="stay">Ở lại ${APP}, chỉ làm bài nghe</button></div>`;
+  document.body.append(d);wireOut(d);$('.send',d).focus();$('#stay',d).addEventListener('click',()=>{ses.set('stay',1);d.remove()});
 }
 function login(){
   S=null;chrome();
   app.innerHTML=`<div class="card"><h1>Con tên là gì?</h1><p class="muted">Web lưu điểm từng bài theo tên con. Lần sau con chọn đúng tên này nhé.</p>
-  <form id="lf"><p><input id="nm" type="text" maxlength="24" autocomplete="off" required aria-label="Tên của con" placeholder="Ví dụ: Minh Anh"></p><p><button class="big go">Vào làm bài</button></p></form><div id="pl"></div></div>${outBox()}`;
+  <form id="lf"><p><input id="nm" type="text" maxlength="24" autocomplete="off" required aria-label="Tên của con" placeholder="Ví dụ: Minh Anh"></p><p><button class="big go">Vào làm bài</button></p></form><div id="pl"></div></div>`;
   $('#lf').addEventListener('submit',e=>{e.preventDefault();const n=$('#nm').value.normalize('NFC').trim().replace(/\s+/g,' '),id=idOf(n);if(!id)return;if(!players[id]){players[id]={name:n};mem.set('btvn-players',players)}enter(id)});
-  wireOut();list();
+  list();
 }
 function enter(id){who=id;ses.set('btvn-who',id);route()}
 function list(){
@@ -100,11 +106,11 @@ function pageLesson(){chrome(`${U.t} · ${LS.t} · <span class="zh">${LS.zh}</sp
 const headT=()=>`${U.t} · ${LS.t} · <span class="zh">${LS.zh}</span> · ${T.t}`;
 function pageText(D){chrome(headT());
   app.innerHTML=crumb([[U.id,U.t],[U.id+'-'+LS.id,LS.t],[0,T.t]])+`<div class="card"><h1>Bài tập ${T.t}</h1><p class="muted">Con làm lần lượt từng bài. Làm lại được nhiều lần, web giữ điểm cao nhất.</p></div>
-  <div class="menu">${D.games.map(g=>{const b=best(DIR+'/'+g.k),n=tries(DIR+'/'+g.k).length;return`<a href="#${DIR}-${g.k}"><span class="n zh" style="background:${g.c}">${g.n}</span><span><b>${g.t}</b><span>${g.d}</span><span style="display:block">${b?`${stars5(b.st)}<br>Cao nhất: ${esc(b.score)} · đã làm ${n} lần`:'Chưa làm'}</span></span></a>`}).join('')}</div>`}
+  <div class="menu">${D.games.map(g=>{const b=best(DIR+'/'+g.k),n=tries(DIR+'/'+g.k).length;return`<a href="#${DIR}-${g.k}"><span class="n zh" style="background:${g.c}">${g.n}</span><span><b>${g.t}</b><span>${g.d}</span><span style="display:block">${b?`${b.st===null?esc(b.score):`${stars5(b.st)}<br>Cao nhất: ${esc(b.score)}`} · đã làm ${n} lần`:'Chưa làm'}</span></span></a>`}).join('')}</div>`}
 async function pageResults(){chrome('Kết quả của con');
   let h='';
   for(const u of CAT.units)for(const l of u.lessons)for(const t of l.texts){const d=[u.id,l.id,t.id].join('-');let D;try{D=await load(d)}catch(e){continue}
-    h+=`<div class="card"><h2>${u.t} · ${l.t} · ${t.t}</h2>${D.games.map(g=>{const a=tries(d+'/'+g.k),b=best(d+'/'+g.k);return`<div class="att"><b>${g.t}</b><br>${a.length?`${stars5(b.st)} Cao nhất: ${esc(b.score)}<details><summary>Xem ${a.length} lần làm</summary>${a.slice().reverse().map(x=>`<p><b>${when(x.t)}</b>: ${esc(x.score)}${x.wrong?.length?`<br>Cần xem lại:</p><ul class="zh">${x.wrong.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:'</p>'}`).join('')}</details>`:'<span class="muted">Chưa làm</span>'}</div>`}).join('')}</div>`}
+    h+=`<div class="card"><h2>${u.t} · ${l.t} · ${t.t}</h2>${D.games.map(g=>{const a=tries(d+'/'+g.k),b=best(d+'/'+g.k);return`<div class="att"><b>${g.t}</b><br>${a.length?`${b.st===null?esc(b.score):`${stars5(b.st)} Cao nhất: ${esc(b.score)}`}<details><summary>Xem ${a.length} lần làm</summary>${a.slice().reverse().map(x=>`<p><b>${when(x.t)}</b>: ${esc(x.score)}${x.wrong?.length?`<br>Cần xem lại:</p><ul class="zh">${x.wrong.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:'</p>'}`).join('')}</details>`:'<span class="muted">Chưa làm</span>'}</div>`}).join('')}</div>`}
   if(location.hash!=='#ket-qua')return;
   app.innerHTML=crumb([[0,'Kết quả']])+`<div class="card"><h1>${esc(nameNow())}</h1><p class="muted">Điểm được lưu trên máy này. Con dùng máy khác thì điểm bắt đầu lại từ đầu.</p></div>`+h}
 
@@ -240,127 +246,101 @@ function drawOrder(mark){
   wireNext(n,()=>{S.put=[];drawOrder()});
 }
 
-/* ---------- speak: hear a question, say the answer ---------- */
-/* Two recognisers: Claude dictation and the browser's own. One bad try never switches scoring off for good:
-   after 2 failures (or 3 silent tries) in a row the other one is used, and the self-record mode has a way back. */
-let dict=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const mics={dict:{off:false,bad:0,quiet:0,ok:false},speech:{off:false,bad:0,quiet:0,ok:false}};
-const usable=k=>(k==='dict'?dict:SR)&&!mics[k].off&&mics[k].bad<2;
-const engine=()=>usable('dict')?'dict':usable('speech')?'speech':'';
-const TIP=HOSTED&&!INAPP?' Muốn máy tự chấm, con mở link này bằng Chrome hoặc Safari và bấm cho phép dùng micro.':'';
-let noTape=false; // microphone refused: go on without recording and do not ask again
-const micReset=()=>{noTape=false;for(const m of Object.values(mics)){m.off=false;m.bad=0;m.quiet=0}};
-function micNote(k,res){ // learn from how one try ended; true = nothing was heard, just try again
-  const m=mics[k];if(res.text){m.ok=true;m.bad=m.quiet=0;return false}
-  if(/^(no-speech|stopped|viewer_stopped)$/.test(res.err)){if(++m.quiet>=3){m.quiet=0;m.bad=2}return true}
-  if(/^(not_granted|not-allowed)$/.test(res.err)&&!m.ok){if(!HOSTED)noTape=true;if(k==='dict'){mics.dict.off=mics.speech.off=true}else m.off=true}
-  else if(/^(unavailable|service-not-allowed|language-not-supported)$/.test(res.err)&&!m.ok)m.off=true;
-  else if(!/^(dismissed|hidden)$/.test(res.err))m.bad++;
-  return false}
-const MOBILE=/iPhone|iPad|Android/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
-const askMic=()=>{ses.set('mic',Date.now());snap()},micOk=()=>ses.set('mic',null);
-const pyMap=new Map;let pyP=null;const HAN=/[\u3400-\u9fff]/;
-const loadPy=()=>pyP??=json('pinyin.json').then(j=>{for(const[k,v]of Object.entries(j))for(const c of v)if(!pyMap.has(c))pyMap.set(c,k)}).catch(()=>{pyP=null});
-const NUM={'0':'零','1':'一','2':'二','3':'三','4':'四','5':'五','6':'六','7':'七','8':'八','9':'九','10':'十','11':'十一','12':'十二','30':'半'};
-const normT=t=>String(t||'').replace(/(\d+)[:：](\d+)/g,(_,a,b)=>a+'点'+(+b?b:'')).replace(/\d+/g,d=>NUM[d]||d);
-function score(zh,text){
-  const A=[...zh].filter(c=>HAN.test(c)),B=[...normT(text)].filter(c=>HAN.test(c)),base=k=>k?.replace(/\d$/,'');
-  const w=(x,y)=>{if(x===y)return 1;const p=pyMap.get(x),q=pyMap.get(y);return!p||!q?0:p===q?1:base(p)===base(q)?.6:0};
-  const D=Array.from({length:A.length+1},()=>new Float32Array(B.length+1));
-  for(let i=1;i<=A.length;i++)for(let j=1;j<=B.length;j++)D[i][j]=Math.max(D[i-1][j],D[i][j-1],D[i-1][j-1]+w(A[i-1],B[j-1]));
-  const v=A.length?D[A.length][B.length]/A.length:0,vv=Math.max(0,v-Math.max(0,B.length-A.length)/Math.max(1,A.length)*.25);
-  return vv?Math.max(1,Math.round(vv*5)):0;
-}
-function ansScore(q,text){
-  const syl=t=>[...normT(t)].filter(c=>HAN.test(c)).map(c=>(pyMap.get(c)||c).replace(/\d$/,'')).join(' '),T=' '+syl(text)+' ';
-  if(q.need){ // word groups that must all be heard, in this order
-    if(q.alt?.some(a=>T.includes(' '+syl(a)+' ')))return 5;
-    let pos=0,hit=0;for(const g of q.need){const f=g.map(a=>{const x=T.indexOf(' '+syl(a)+' ',pos);return x<0?1e9:x}).sort((a,b)=>a-b)[0];if(f<1e9){hit++;pos=f+1}}
-    if(hit===q.need.length)return T.trim().split(' ').length<4?4:5;
-    return Math.max(1,Math.min(score(q.a,text),hit?3:2));
-  }
-  let b=0;for(const a of q.ok){if(T.includes(' '+syl(a)+' '))return 5;b=Math.max(b,score(a,text))}
-  b=Math.max(b,score(q.a,text));if(q.must?.some(k=>!T.includes(' '+k+' ')))b=Math.min(b,3);
-  return Math.max(1,b);
-}
-function listen(show){
-  let end;const p=new Promise(r=>end=r),kind=engine();askMic();
-  let halt=()=>{},kill=()=>{},fin='',part='',timer,cap,force,over=0,stopping=0;const now=()=>(fin+part).trim();
-  const close=r=>{if(over)return;over=1;[timer,cap,force].forEach(clearTimeout);end(r)};
-  const finish=err=>close(now()?{text:now()}:{err});
-  // the engine sometimes never says it has stopped, so do not wait for it for ever
-  const stop=()=>{if(over||stopping)return;stopping=1;halt();force=setTimeout(()=>{kill();finish('stuck')},2500)};
-  const heard=()=>{if(over)return;micOk();show(now());clearTimeout(timer);if(now())timer=setTimeout(stop,2200)};
-  const began=()=>{if(!over&&!cap)cap=setTimeout(stop,15000)};
-  if(kind==='dict'){
-    let mine=false,offs=[];const bye=()=>{offs.forEach(f=>f());offs=[]};
-    // events of an earlier session that is still finishing are not ours
-    const own=()=>{if(over){dict.stop().catch(()=>{});return}mine=true;began()};
-    offs=[dict.onPartial(e=>{if(mine){part=e.text;heard()}}),dict.onFinal(e=>{if(mine){fin+=e.text;part='';heard()}}),
-      dict.onState(e=>{if(mine&&e.state==='idle'){bye();finish(e.reason||'upstream_error')}})];
-    halt=()=>{dict.stop().catch(()=>{})};kill=bye;
-    dict.start({language:'zh'}).then(own,e=>{bye();finish(e?.code||'upstream_error')});
-    p.then(bye);
-  }else{
-    let r,again=0;
-    const go=()=>{let err='';r=new SR;r.lang='zh-CN';r.interimResults=true;r.continuous=!MOBILE;r.maxAlternatives=1;
-      r.onstart=began;
-      r.onresult=e=>{fin='';part='';for(const x of e.results)x.isFinal?fin+=x[0].transcript:part+=x[0].transcript;heard()};
-      r.onerror=e=>{err=e.error};
-      r.onend=()=>{if(!over&&!stopping&&err==='aborted'&&!now()&&!again){again=1;setTimeout(()=>{if(!over&&!stopping)go();else finish('stopped')},400);return}finish(err||'no-speech')};
-      try{r.start()}catch(e){finish('start-failed')}};
-    halt=()=>{try{r.stop()}catch(e){}};kill=()=>{try{r.abort()}catch(e){}};go();
-  }
-  return{p,kind,stop,cancel(){if(over)return;halt();kill();close({err:'cancel'})}};
-}
-let ear=null,tape=null;
-function stopAll(){au.pause();try{ear?.cancel()}catch(e){}ear=null;try{tape?.stop()}catch(e){}}
-const ENOUGH=2;
-function startSpeak(){S={k:G.k,i:0,qs:shuffle(G.qs).map(q=>q.id),res:{}};drawSpeak()}
+/* ---------- speak: hear a question, record the answer, the teacher listens and marks later ----------
+   Recordings go to the teacher's own Google Drive through an Apps Script web app. They are never stored on this site. */
+const REC_URL='__REC__';
 const spk=id=>G.qs.find(q=>q.id===id);
+const kv={db:null,open(){return this.db??=new Promise((ok,no)=>{const r=indexedDB.open('btvn-ghi-am',1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})},
+  async run(mode,f){try{const s=(await this.open()).transaction('q',mode).objectStore('q'),r=f(s);return await new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}catch(e){return null}}};
+/* outbox: a recording stays on the phone until the teacher's side says it has it, so a bad connection loses nothing */
+const outbox=new Map,boxState=id=>outbox.get(id)?.state||((mem.get('btvn-sent')||[]).includes(id)?'ok':'bad');let sending=false,again=0;
+const b64=b=>new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+function queue(blob,meta){const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),o={id,blob,meta,state:'wait'};outbox.set(id,o);kv.run('readwrite',s=>s.put({id,blob,meta}));pump();return id}
+async function pump(){
+  if(sending)return;sending=true;clearTimeout(again);let bad=0;
+  for(const o of[...outbox.values()]){if(o.state!=='wait'&&o.state!=='retry')continue;
+    o.state='sending';paintBox();const c=new AbortController,t=setTimeout(()=>c.abort(),120000);let r=null;
+    try{r=await fetch(REC_URL,{method:'POST',body:JSON.stringify({id:o.id,...o.meta,type:o.blob.type,data:await b64(o.blob)}),signal:c.signal}).then(x=>x.json())}catch(e){}clearTimeout(t);
+    if(r?.ok){o.state='ok';mem.set('btvn-sent',[...(mem.get('btvn-sent')||[]),o.id].slice(-300));kv.run('readwrite',s=>s.delete(o.id))}
+    else if(/^(size|data)$/.test(r?.why)){o.state='bad';kv.run('readwrite',s=>s.delete(o.id))}
+    else{o.state='retry';bad++}
+    paintBox()}
+  sending=false;if([...outbox.values()].some(o=>o.state==='wait'))return pump();
+  if(bad)again=setTimeout(pump,15000)}
+addEventListener('online',()=>pump());
+addEventListener('beforeunload',e=>{if([...outbox.values()].some(o=>/wait|sending|retry/.test(o.state)))e.preventDefault()});
+kv.run('readonly',s=>s.getAll()).then(a=>{for(const x of a||[])if(!outbox.has(x.id))outbox.set(x.id,{...x,state:'wait'});paintBox();if(a?.length)pump()});
+const BOX={wait:'Chờ gửi',sending:'Đang gửi…',ok:'Đã gửi cho cô ✓',retry:'Mạng yếu, web sẽ tự gửi lại',bad:'Chưa gửi được, con thu lại câu này nhé'};
+function paintBox(){
+  $$('[data-box]').forEach(e=>{const st=boxState(e.dataset.box);e.textContent=BOX[st];e.className='sent '+st});
+  const all=$('#boxall');if(!all)return;const a=all.dataset.ids.split(' ').filter(Boolean).map(boxState),k=a.filter(x=>x==='ok').length,w=a.some(x=>/wait|sending|retry/.test(x));
+  all.textContent=!a.length?'Con chưa thu âm câu nào.':k===a.length?'Cô đã nhận đủ bản thu của con. Cô sẽ nghe và chấm nhé!':w?`Đã gửi ${k}/${a.length} câu. Con đợi gửi xong rồi hãy đóng trang nhé.`:'Có câu chưa gửi được, con làm lại bài giúp cô nhé.';
+  $('#resend')?.classList.toggle('hide',!a.includes('retry'))}
+
+const MIME=['audio/mp4;codecs=mp4a.40.2','audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'];
+const askMic=()=>{ses.set('mic',Date.now());snap()},micOk=()=>ses.set('mic',null);
+let tape=null,micErr='';
+function stopAll(){au.pause();$$('audio').forEach(a=>a.pause());if(tape){tape.drop=true;tape.stop()}}
+async function record(onTick){ // resolves when recording has begun; .done gives {blob,quiet}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw{name:'NoRecorder'};
+  const m=await navigator.mediaDevices.getUserMedia({audio:true});let r,cx,peak=0,heard=false,iv,cap;const parts=[],t0=Date.now();
+  const off=()=>{clearInterval(iv);clearTimeout(cap);m.getTracks().forEach(t=>t.stop());try{cx?.close()}catch(e){}};
+  try{const type=MIME.find(t=>MediaRecorder.isTypeSupported?.(t));r=new MediaRecorder(m,type?{mimeType:type,audioBitsPerSecond:48000}:{})}catch(e){try{r=new MediaRecorder(m)}catch(e2){off();throw e2}}
+  let lev=()=>0;try{cx=new(window.AudioContext||window.webkitAudioContext)();cx.resume();const an=cx.createAnalyser(),d=new Uint8Array(an.fftSize=1024);cx.createMediaStreamSource(m).connect(an);
+    lev=()=>{if(cx.state!=='running')return 0;heard=true;an.getByteTimeDomainData(d);let p=0;for(const v of d)p=Math.max(p,Math.abs(v-128)/128);peak=Math.max(peak,p);return p}}catch(e){}
+  const h={drop:false,stop(){if(r.state!=='inactive')r.stop()}};
+  h.done=new Promise(ok=>{r.ondataavailable=e=>{if(e.data?.size)parts.push(e.data)};r.onerror=()=>h.stop();
+    r.onstop=()=>{off();const type=(r.mimeType||parts[0]?.type||'audio/mp4').replace(/^video/,'audio');ok({blob:new Blob(parts,{type}),quiet:heard&&peak<.02,ms:Date.now()-t0})}});
+  m.getTracks().forEach(t=>t.onended=()=>h.stop());
+  r.start();iv=setInterval(()=>onTick(Math.floor((Date.now()-t0)/1000),lev()),120);cap=setTimeout(()=>h.stop(),30000);return h}
+function micHelp(){
+  if(INAPP)return`Trong ${APP} máy chưa cho thu âm. Con bấm nút mở bằng ${IOS?'Safari':'Chrome'} ở bên dưới nhé.`;
+  if(/NotAllowed|Security/.test(micErr))return IOS?'Micro đang bị chặn. Con bấm nút ở đầu hoặc cuối thanh địa chỉ, chọn Cài đặt trang web, mục Micrô chọn Cho phép, rồi thử lại nhé.':ANDROID?'Micro đang bị chặn. Con bấm biểu tượng bên trái địa chỉ trang, chọn Quyền, bật Micrô, rồi thử lại nhé.':'Micro đang bị chặn. Con bấm biểu tượng bên trái địa chỉ trang, cho phép Micrô, rồi thử lại nhé.';
+  if(/NotFound/.test(micErr))return'Máy này không có micro.';
+  if(/NotReadable|Abort/.test(micErr))return'Ứng dụng khác đang dùng micro. Con đóng ứng dụng đó rồi thử lại nhé.';
+  return`Trình duyệt này chưa thu âm được. Con mở link bằng ${IOS?'Safari':'Chrome'} nhé.`}
+
+function startSpeak(){micErr='';S={k:G.k,i:0,qs:shuffle(G.qs).map(q=>q.id),res:{}};drawSpeak()}
 function drawSpeak(msg){
-  const s=S,q=spk(S.qs[S.i]),n=S.qs.length,r=S.res[q.id]||{s:0,n:0},kind=engine(),open=r.n>=ENOUGH||r.s>=5||(!kind&&noTape);
+  const s=S,q=spk(S.qs[S.i]),n=S.qs.length,r=S.res[q.id]||{n:0},last=S.i+1>=n,open=r.n>=2||r.box;
   app.innerHTML=head(S.i,n)+`
    <div class="play"><button id="p1">▶ Nghe câu hỏi</button><button class="slow" id="p2">▶ Nghe chậm</button></div>
    ${q.img?`<img class="qpic" src="img/${q.img}.jpg" alt="Tranh của câu hỏi"><p class="muted" style="text-align:center">Con nhìn tranh để trả lời nhé.</p>`:''}
    <details><summary class="muted">Con chưa nghe rõ? Bấm xem câu hỏi</summary><p class="zh" style="font-size:22px;margin:4px 0 0">${esc(q.q)}</p><p class="muted">(${esc(q.qv)})</p>${q.hint?`<p class="muted zh">${esc(q.hint)}</p>`:''}</details>
-   <div class="stars">${stars5(r.s)}</div>
-   ${kind?`<button class="mic" id="mic">${r.n?'Bấm để nói lại':'Bấm để nói câu trả lời'}</button>
-     <p class="heard zh" id="said" role="status">${r.said?'Máy nghe được: '+esc(r.said):esc(msg||'Bấm nút vàng rồi nói to câu trả lời bằng tiếng Trung')}</p>`
-   :`${noTape?'':`<button class="mic" id="rec">${r.n?'Thu lại':'Bấm để thu câu trả lời'}</button><audio controls class="${r.url?'':'hide'}" style="width:100%;margin-top:8px" src="${r.url||''}"></audio>`}
-     <p class="muted">${esc(noTape?'Máy này chưa dùng được micro, con vẫn làm bài bình thường: nghe câu hỏi, nói to câu trả lời, nghe câu mẫu rồi cùng bố mẹ chấm sao nhé.'+TIP:msg||'Máy này chưa tự chấm được giọng nói. Con thu câu trả lời, nghe lại, rồi bố mẹ chấm sao giúp con nhé.'+TIP)}</p>
-     <div class="row rate ${r.url||noTape?'':'hide'}">${[1,2,3,4,5].map(v=>`<button data-v="${v}" class="${r.s===v&&r.self?'sel':''}">${v} ★</button>`).join('')}</div>${dict||SR?'<p style="text-align:center"><button class="back" id="auto">Thử cho máy chấm lại</button></p>':''}`}
-   <div class="row" style="margin-top:10px"><button id="ma" style="background:${open?'var(--mint)':'#eee'}" ${open?'':'disabled'}>${open?'Câu trả lời mẫu':`Câu trả lời mẫu (${r.n}/${ENOUGH})`}</button></div>
-   <div class="ans hide" id="ans"><p class="zh" style="font-size:22px;margin:0">${esc(q.a)}</p><p class="pyf muted" style="margin:0">${esc(q.apy)}</p></div>${nextBtn(S.i,n,r.n)}</div>${kind?'':outBox()}`;
-  wireBack();wireOut();
+   <button class="mic" id="rec" style="margin-top:12px">${r.url||r.box?'Thu lại câu này':'Bấm để thu âm câu trả lời'}</button><div class="lev hide" id="lev"><i></i></div>
+   <p class="heard" id="said" role="status">${esc(msg||(micErr?micHelp():r.box?'':'Con nghe câu hỏi, bấm nút vàng rồi trả lời to bằng tiếng Trung.'))}${r.box?`<span data-box="${r.box}"></span>`:''}</p>
+   ${micErr?`<label class="back filebtn">${ANDROID?'Thu bằng máy ghi âm của điện thoại':'Quay video ngắn để trả lời'}<input type="file" id="file" accept="${ANDROID?'audio/*':'video/*,audio/*'}" capture="user"></label>`:''}
+   ${r.url?`<audio controls src="${r.url}" style="width:100%;margin-top:8px"></audio>`:''}
+   <div class="row" style="margin-top:10px"><button id="ma" style="background:${open?'var(--mint)':'#eee'}" ${open?'':'disabled'}>${open?'Câu trả lời mẫu':`Câu trả lời mẫu (mở sau 2 lần thu)`}</button></div>
+   <div class="ans hide" id="ans"><p class="zh" style="font-size:22px;margin:0">${esc(q.a)}</p><p class="pyf muted" style="margin:0">${esc(q.apy)}</p></div>
+   ${r.url||r.box?`<button class="big go" id="ok" style="margin-top:12px">${last?'Gửi cho cô và kết thúc ➜':'Gửi cho cô, sang câu tiếp ➜'}</button>`:`<p style="text-align:center"><button class="back" id="skip">Bỏ qua câu này</button></p>`}</div>${micErr?outBox():''}`;
+  wireBack();wireOut();paintBox();
   $('#p1').addEventListener('click',e=>{stopAll();playA(q.id,e.currentTarget)});
   $('#p2').addEventListener('click',e=>{stopAll();playA(q.id+'-cham',e.currentTarget)});
   $('#ma').addEventListener('click',()=>{const a=$('#ans');a.classList.toggle('hide');if(!a.classList.contains('hide'))playA(q.id+'-mau')});
-  wireNext(n,drawSpeak);
-  const give=async(v,said,extra)=>{if(!live(s))return;S.res[q.id]={...r,...extra,s:extra?.self?v:Math.max(v,r.s),n:r.n+1,said:said??r.said};snap();drawSpeak();await sfx(v>=3)};
-  if(kind){
-    const btn=$('#mic');btn.addEventListener('click',async()=>{
-      if(ear)return ear.stop();au.pause();try{ac?.suspend()}catch(e){}
-      const said=$('#said'),idle=t=>{btn.classList.remove('hot');btn.textContent='Bấm để nói câu trả lời';said.textContent=t};btn.classList.add('hot');btn.textContent='Đang nghe con nói… nói xong bấm lại';said.textContent='';
-      const h=ear=listen(t=>{if(ear===h)said.textContent=t}),res=await h.p;if(ear===h)ear=null;
-      if(!btn.isConnected||ear)return;if(res.err==='cancel')return idle('Bấm nút vàng rồi nói to câu trả lời bằng tiếng Trung');
-      const quiet=micNote(h.kind,res);await loadPy();if(!btn.isConnected||ear)return;
-      if(res.err){
-        if(!engine())return drawSpeak();
-        idle(quiet?'Máy chưa nghe thấy. Con nói to hơn một chút nhé':res.err==='network'?'Mạng đang yếu nên máy chưa nghe được. Con bấm lại nhé':'Phần nghe đang bận. Con bấm lại nhé');return}
-      give(ansScore(q,res.text),res.text.trim());
-    });
-  }else{
-    $('#auto')?.addEventListener('click',()=>{stopAll();micReset();drawSpeak()});
-    const btn=$('#rec');btn?.addEventListener('click',async()=>{
-      if(tape)return tape.stop();au.pause();askMic();
-      try{const m=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];tape=new MediaRecorder(m);tape.ondataavailable=e=>parts.push(e.data);micOk();
-        tape.onstop=()=>{m.getTracks().forEach(t=>t.stop());const url=URL.createObjectURL(new Blob(parts,{type:tape.mimeType}));tape=null;if(!live(s)||S.qs[S.i]!==q.id)return;S.res[q.id]={...r,url};drawSpeak('Con nghe lại giọng mình, rồi nhờ bố mẹ chấm sao nhé.')};
-        tape.start();btn.textContent='Đang thu… nói xong bấm để dừng';btn.classList.add('hot');
-      }catch(e){tape=null;micOk();noTape=true;drawSpeak()}
-    });
-    $$('[data-v]').forEach(b=>b.addEventListener('click',()=>give(+b.dataset.v,null,{self:true,url:S.res[q.id]?.url})));
-  }
+  const keep=(blob,note)=>{if(r.url)URL.revokeObjectURL(r.url);S.res[q.id]={n:r.n+1,blob,url:URL.createObjectURL(blob)};snap();drawSpeak(note||'Con nghe lại giọng mình. Ưng rồi thì bấm gửi cho cô nhé.')};
+  const next=()=>{stopAll();S.i++;S.i<n?drawSpeak():resultSpeak();scrollTo(0,0)};
+  $('#skip')?.addEventListener('click',next);
+  $('#ok')?.addEventListener('click',()=>{if(r.blob&&!r.box)S.res[q.id]={...r,box:queue(r.blob,{name:nameNow(),lesson:`${U.t} ${LS.t} ${T.t}`,no:G.qs.indexOf(q)+1,q:q.q,a:q.a})};next()});
+  $('#file')?.addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>20*1024*1024)return drawSpeak('Đoạn quay dài quá. Con quay lại ngắn hơn 10 giây nhé.');keep(f.type?f:new Blob([f],{type:IOS?'video/quicktime':'audio/mp4'}))});
+  const btn=$('#rec');let asking=false;btn.addEventListener('click',async()=>{
+    if(tape)return tape.stop();if(asking)return;asking=true;au.pause();$$('audio').forEach(a=>a.pause());askMic();const said=$('#said'),lv=$('#lev');said.textContent='Con bấm Cho phép nếu máy hỏi dùng micro nhé.';
+    let h;try{h=await record((sec,p)=>{btn.textContent=`Đang thu ${sec} giây… nói xong bấm vào đây`;lv.firstChild.style.width=Math.min(100,p*220)+'%'})}
+    catch(e){asking=false;micErr=e?.name||'Error';micOk();if(live(s)&&btn.isConnected)drawSpeak();return}
+    micOk();micErr='';asking=false;if(!live(s)||!btn.isConnected){h.stop();return}
+    tape=h;btn.classList.add('hot');lv.classList.remove('hide');btn.textContent='Đang thu… nói xong bấm vào đây';said.textContent='Con nói to câu trả lời nhé.';
+    const o=await h.done;tape=null;if(h.drop||!live(s)||!btn.isConnected){if(live(s)&&btn.isConnected)drawSpeak();return}
+    if(!o.blob.size||o.ms<500)return drawSpeak('Bản thu bị trống. Con bấm thu lại nhé.');
+    keep(o.blob,o.quiet?'Máy gần như không nghe thấy tiếng con. Con nghe thử, rồi thu lại và nói to hơn nhé.':'')});
+}
+function resultSpeak(){
+  const s=S,rows=s.qs.map((id,i)=>({q:spk(id),r:s.res[id]||{},i})),ids=rows.map(x=>x.r.box).filter(Boolean),n=rows.length;ses.set('st',null);S=null;
+  save(DIR+'/'+G.k,{score:`Đã thu ${ids.length}/${n} câu`,st:null,wrong:[]});chrome(headT());
+  app.innerHTML=`<div class="top">${backBtn()}</div><div class="card rs"><p class="who">${esc(nameNow())}</p><p class="muted">${G.t}<br>${U.t} · ${LS.t} · ${T.t} · ${when(Date.now())}</p>
+   <p class="score" style="font-size:30px">Đã thu ${ids.length}/${n} câu</p><p class="saved" id="boxall" role="status" data-ids="${ids.join(' ')}"></p><button class="back hide" id="resend">Gửi lại ngay</button></div>
+   <div class="card"><h2>Từng câu của con</h2>${rows.map(({q,r,i})=>`<div class="err"><b>Câu ${i+1}.</b> <span class="zh">${esc(q.q)}</span> ${r.box?`<span data-box="${r.box}"></span>`:'<span class="x">Con chưa thu</span>'}${r.url?`<audio controls src="${r.url}" style="width:100%;margin-top:6px"></audio>`:''}<br><span class="v zh">Câu mẫu: ${esc(q.a)}</span></div>`).join('')}</div>
+   <div class="row"><button class="big" id="again">Làm lại</button><button class="big go" data-home>Bài khác</button></div>`;
+  wireBack();paintBox();$('#again').addEventListener('click',()=>route());$('#resend').addEventListener('click',()=>pump());scrollTo(0,0);
 }
 
 /* ---------- results: count, save under the child's name, show ---------- */
@@ -374,10 +354,7 @@ const TALLY={
  tickets:()=>{const r=twoTry(G.rounds.flatMap((R,i)=>R.words.map((w,x)=>{const t=S.rounds[i].t[x];return{n:t.length,ok:t.includes(w.py),txt:`${w.zh}: ${w.py}`,html:`<span class="zh" style="font-size:20px">${esc(w.zh)}</span> (${esc(w.vi)})<br><span class="pyf">${chose(t,w.py)}<br><span class="v">Vé đúng: ${esc(w.py)}</span></span>`}})));r.score=r.score.replace('câu','vé');r.sub=r.sub.replaceAll('câu','vé');return r},
  order:()=>twoTry(S.qs.map((q,i)=>{const t=(S.tries[i]||[]).map(x=>x.join(' ')),key=q.tiles.join(' ');return{n:t.length,ok:t.includes(key),txt:`${q.zh} (${q.vi})`,html:`<b>Câu ${i+1}.</b> ${esc(q.vi)}<br><span class="zh">${chose(t,key)}<br><span class="v">Câu đúng: ${esc(q.zh)}</span></span>`}})),
  memory:()=>{const n=G.rounds.reduce((a,r)=>a+r.pairs.length,0),m=Object.entries(S.mixed).sort((a,b)=>b[1]-a[1]).slice(0,5),info=Object.fromEntries(G.rounds.flatMap(r=>r.pairs.map(p=>[p.zh,p])));
-   return{st:Math.max(2,5-Math.max(0,S.miss-2)*.25),score:`${n}/${n} cặp, lật nhầm ${S.miss} lần`,sub:'Chỉ tính nhầm khi con đã từng lật trúng thẻ đó rồi.',wrong:m.map(([w])=>`${w} ${info[w].py} (${info[w].vi})`),body:m.map(([w,k])=>`<div class="err"><span class="zh" style="font-size:22px">${esc(w)}</span> <span class="pyf">${esc(info[w].py)}</span> · ${esc(info[w].vi)} · nhầm ${k} lần</div>`).join('')}},
- speak:()=>{const qs=S.qs.map(spk),st=qs.reduce((a,q)=>a+(S.res[q.id]?.s||0),0)/qs.length;
-   return{st,score:`${Math.round(st*10)/10}/5 sao`,sub:'',title:'Chi tiết từng câu',wrong:qs.filter(q=>(S.res[q.id]?.s||0)<5).map(q=>{const r=S.res[q.id]||{s:0};return`${q.q} ${r.s} sao${r.self?' (bố mẹ chấm)':''}. ${r.said?'Con nói: '+r.said+'. ':''}Câu mẫu: ${q.a}`}),
-   body:qs.map((q,i)=>{const r=S.res[q.id]||{s:0};return`<div class="err"><b>Câu ${i+1}.</b> <span class="zh">${esc(q.q)}</span><br>${stars5(r.s)} ${r.self?'<span class="muted">(bố mẹ chấm)</span>':''}<br><span class="zh">${r.said?'Con nói: '+esc(r.said):r.n?'':'<span class="x">Con chưa trả lời</span>'}</span>${r.s<5?`<br><span class="v zh">Câu mẫu: ${esc(q.a)}</span>`:''}</div>`}).join('')}}
+   return{st:Math.max(2,5-Math.max(0,S.miss-2)*.25),score:`${n}/${n} cặp, lật nhầm ${S.miss} lần`,sub:'Chỉ tính nhầm khi con đã từng lật trúng thẻ đó rồi.',wrong:m.map(([w])=>`${w} ${info[w].py} (${info[w].vi})`),body:m.map(([w,k])=>`<div class="err"><span class="zh" style="font-size:22px">${esc(w)}</span> <span class="pyf">${esc(info[w].py)}</span> · ${esc(info[w].vi)} · nhầm ${k} lần</div>`).join('')}}
 };
 /* Google Form that collects results. The child's name is never put in the link: the child picks it in the form. */
 const FORM={url:'https://docs.google.com/forms/d/e/1FAIpQLSf80lif-xG5nditGcyhqL1JSLEnOmXL7QjrbPRdfTV3lX5xww/viewform',lesson:'entry.1944163471',score:'entry.1350688219',wrong:'entry.1387042515'};
@@ -408,7 +385,7 @@ function result(){
 /* ---------- routing, and state across the microphone reload ---------- */
 const START={pick:startPick,pinyin:startPinyin,memory:startMemory,tickets:startTickets,order:startOrder,speak:startSpeak};
 const DRAW={pick:drawPick,pinyin:drawPinyin,memory:drawMemory,tickets:drawTickets,order:drawOrder,speak:drawSpeak};
-function snap(){if(S)ses.set('st',{S:{...S,res:S.res&&Object.fromEntries(Object.entries(S.res).map(([k,v])=>[k,{...v,url:null}]))},h:location.hash,who})}
+function snap(){if(S)ses.set('st',{S:{...S,res:S.res&&Object.fromEntries(Object.entries(S.res).map(([k,v])=>[k,{n:v.n,box:v.box}]))},h:location.hash,who})}
 let turn=0;
 async function route(back){
   const my=++turn;stopAll();S=null;
@@ -422,8 +399,8 @@ async function route(back){
   else{DIR=[U.id,LS.id,T.id].join('-');let D;try{D=await load(DIR)}catch(e){return fail()}if(my!==turn)return;
     G=D.games.find(g=>g.k===p.g);
     if(!G)pageText(D);
-    else{const sv=back===true&&ses.get('st'),mic=ses.get('mic');
-      if(sv&&sv.h===h&&sv.who===who){S=sv.S;chrome(headT());G.type==='speak'?drawSpeak(mic&&Date.now()-mic<120000?'Đã cho phép micro. Con bấm nút vàng lần nữa để nói nhé!':''):DRAW[G.type]()}
+    else{const sv=back===true&&ses.get('st');
+      if(sv&&sv.h===h&&sv.who===who){S=sv.S;chrome(headT());G.type==='speak'?drawSpeak():DRAW[G.type]()}
       else{ses.set('st',null);START[G.type]();chrome(headT())}}
   }
   scrollTo(0,0);
@@ -431,7 +408,5 @@ async function route(back){
 function fail(){app.innerHTML='<div class="card"><h1>Chưa mở được bài</h1><p>Con kiểm tra mạng rồi bấm thử lại nhé.</p><button class="big go" id="rt">Thử lại</button></div>';$('#rt').addEventListener('click',()=>route())}
 {const b=new URLSearchParams(location.search).get('b');if(b!==null)history.replaceState(null,'',location.pathname+(/^[a-z0-9-]+$/.test(b)?'#'+b:location.hash))}
 addEventListener('hashchange',()=>route());
-route(true).then(()=>ses.set('mic',null));
-window.claude?.use?.('dictation')?.then(d=>{dict=d;if(d&&G?.type==='speak'&&S&&!ear&&!tape)drawSpeak()}).catch(()=>{});
-loadPy();
+route(true);welcome();
 }
