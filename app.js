@@ -248,7 +248,7 @@ function drawOrder(mark){
 
 /* ---------- speak: hear a question, record the answer, the teacher listens and marks later ----------
    Recordings go to the teacher's own Google Drive through an Apps Script web app. They are never stored on this site. */
-const REC_URL='__REC__';
+const REC_URL='https://script.google.com/macros/s/AKfycby_nc9nsU0MJjAK3ZJrGscILbJRmSRo_KQEIgksZPnzoPgQkjMxH_WhrhtAv7kYeTba4w/exec';
 const spk=id=>G.qs.find(q=>q.id===id);
 const kv={db:null,open(){return this.db??=new Promise((ok,no)=>{const r=indexedDB.open('btvn-ghi-am',1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})},
   async run(mode,f){try{const s=(await this.open()).transaction('q',mode).objectStore('q'),r=f(s);return await new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}catch(e){return null}}};
