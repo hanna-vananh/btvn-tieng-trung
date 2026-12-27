@@ -1,0 +1,10 @@
+{
+ "units": [
+  { "id": "u4", "t": "Unit 4", "zh": "第四单元", "img": "gong-jiao", "lessons": [
+   { "id": "l12", "t": "Lesson 12", "zh": "交通工具", "vi": "Phương tiện giao thông", "img": "gong-jiao", "texts": [
+    { "id": "t1", "t": "Text 1", "vi": "Bố lái xe đi làm, con đi xe buýt trường", "img": "be-xe-buyt" },
+    { "id": "t2", "t": "Text 2", "vi": "怎么: hỏi đi bằng gì", "img": "di-tie" }
+   ] }
+  ] }
+ ]
+}

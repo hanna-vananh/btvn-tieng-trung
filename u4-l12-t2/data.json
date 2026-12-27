@@ -1,0 +1,465 @@
+{
+ "games": [
+  {
+   "k": "lat-the",
+   "type": "memory",
+   "t": "Lật thẻ tìm cặp",
+   "d": "Lật 2 thẻ, tìm tranh đi với từ đúng",
+   "c": "var(--mint)",
+   "n": "找",
+   "rounds": [
+    {
+     "mode": "chu",
+     "t": "Vòng 1: Tranh và chữ",
+     "pairs": [
+      {
+       "zh": "火车",
+       "py": "huǒchē",
+       "vi": "tàu hỏa",
+       "a": "w2",
+       "img": "huo-che"
+      },
+      {
+       "zh": "出租车",
+       "py": "chūzūchē",
+       "vi": "taxi",
+       "a": "w3",
+       "img": "chu-zu-che"
+      },
+      {
+       "zh": "公共汽车",
+       "py": "gōnggòng qìchē",
+       "vi": "xe buýt công cộng",
+       "a": "w5",
+       "img": "gong-jiao"
+      },
+      {
+       "zh": "地铁",
+       "py": "dìtiě",
+       "vi": "tàu điện ngầm",
+       "a": "w4",
+       "img": "di-tie"
+      },
+      {
+       "zh": "校车",
+       "py": "xiàochē",
+       "vi": "xe buýt trường",
+       "a": "w7",
+       "img": "be-xe-buyt"
+      },
+      {
+       "zh": "汽车",
+       "py": "qìchē",
+       "vi": "ô tô",
+       "a": "w6",
+       "img": "bo-lai-xe"
+      }
+     ]
+    },
+    {
+     "mode": "loa",
+     "t": "Vòng 2: Tranh và tiếng",
+     "pairs": [
+      {
+       "zh": "地铁",
+       "py": "dìtiě",
+       "vi": "tàu điện ngầm",
+       "a": "w4",
+       "img": "di-tie"
+      },
+      {
+       "zh": "电车",
+       "py": "diànchē",
+       "vi": "tàu điện",
+       "a": "w8",
+       "img": "dien-che"
+      },
+      {
+       "zh": "飞机",
+       "py": "fēijī",
+       "vi": "máy bay",
+       "a": "w13",
+       "img": "fei-ji"
+      },
+      {
+       "zh": "走路",
+       "py": "zǒulù",
+       "vi": "đi bộ",
+       "a": "w11",
+       "img": "me-di-bo"
+      },
+      {
+       "zh": "火车",
+       "py": "huǒchē",
+       "vi": "tàu hỏa",
+       "a": "w2",
+       "img": "huo-che"
+      },
+      {
+       "zh": "公共汽车",
+       "py": "gōnggòng qìchē",
+       "vi": "xe buýt công cộng",
+       "a": "w5",
+       "img": "gong-jiao"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "k": "phat-ve",
+   "type": "tickets",
+   "t": "Phát vé pinyin",
+   "d": "Đưa vé pinyin đúng lên từng toa tàu. Mỗi toa có 2 lượt.",
+   "c": "var(--lav)",
+   "n": "票",
+   "rounds": [
+    {
+     "words": [
+      {
+       "zh": "怎么",
+       "py": "zěnme",
+       "vi": "thế nào, bằng cách nào",
+       "a": "w1"
+      },
+      {
+       "zh": "火车",
+       "py": "huǒchē",
+       "vi": "tàu hỏa",
+       "a": "w2"
+      },
+      {
+       "zh": "出租车",
+       "py": "chūzūchē",
+       "vi": "taxi",
+       "a": "w3"
+      },
+      {
+       "zh": "地铁",
+       "py": "dìtiě",
+       "vi": "tàu điện ngầm",
+       "a": "w4"
+      }
+     ],
+     "decoys": [
+      "zhěnme",
+      "chūzhūchē",
+      "dìtiè"
+     ]
+    },
+    {
+     "words": [
+      {
+       "zh": "公共汽车",
+       "py": "gōnggòng qìchē",
+       "vi": "xe buýt công cộng",
+       "a": "w5"
+      },
+      {
+       "zh": "汽车",
+       "py": "qìchē",
+       "vi": "ô tô",
+       "a": "w6"
+      },
+      {
+       "zh": "校车",
+       "py": "xiàochē",
+       "vi": "xe buýt trường",
+       "a": "w7"
+      },
+      {
+       "zh": "电车",
+       "py": "diànchē",
+       "vi": "tàu điện",
+       "a": "w8"
+      }
+     ],
+     "decoys": [
+      "gōnggōng qìchē",
+      "jìchē",
+      "xiǎochē"
+     ]
+    },
+    {
+     "words": [
+      {
+       "zh": "上班",
+       "py": "shàngbān",
+       "vi": "đi làm",
+       "a": "w9"
+      },
+      {
+       "zh": "下班",
+       "py": "xiàbān",
+       "vi": "tan làm",
+       "a": "w10"
+      },
+      {
+       "zh": "走路",
+       "py": "zǒulù",
+       "vi": "đi bộ",
+       "a": "w11"
+      },
+      {
+       "zh": "开车",
+       "py": "kāichē",
+       "vi": "lái xe",
+       "a": "w12"
+      }
+     ],
+     "decoys": [
+      "shàngbāng",
+      "zhǒulù",
+      "kǎichē"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "xep-cau",
+   "type": "order",
+   "t": "Nghe rồi xếp câu",
+   "d": "Nghe câu, bấm các thẻ chữ theo đúng thứ tự. Mỗi câu có 2 lượt.",
+   "c": "var(--sky)",
+   "n": "句",
+   "qs": [
+    {
+     "id": "o1",
+     "zh": "你爸爸怎么上班？",
+     "vi": "Bố bạn đi làm bằng gì?",
+     "tiles": [
+      "你",
+      "爸爸",
+      "怎么",
+      "上班"
+     ],
+     "extra": null,
+     "end": "？"
+    },
+    {
+     "id": "o2",
+     "zh": "我爸爸坐火车上班。",
+     "vi": "Bố mình đi làm bằng tàu hỏa.",
+     "tiles": [
+      "我爸爸",
+      "坐",
+      "火车",
+      "上班"
+     ],
+     "extra": null,
+     "end": "。"
+    },
+    {
+     "id": "o3",
+     "zh": "你哥哥怎么上学？",
+     "vi": "Anh trai bạn đi học bằng gì?",
+     "tiles": [
+      "你",
+      "哥哥",
+      "怎么",
+      "上学"
+     ],
+     "extra": "上班",
+     "end": "？"
+    },
+    {
+     "id": "o4",
+     "zh": "我妈妈坐出租车上班。",
+     "vi": "Mẹ mình đi làm bằng taxi.",
+     "tiles": [
+      "我妈妈",
+      "坐",
+      "出租车",
+      "上班"
+     ],
+     "extra": "火车",
+     "end": "。"
+    },
+    {
+     "id": "o5",
+     "zh": "我哥哥坐公共汽车上学。",
+     "vi": "Anh trai mình đi học bằng xe buýt công cộng.",
+     "tiles": [
+      "我哥哥",
+      "坐",
+      "公共汽车",
+      "上学"
+     ],
+     "extra": "出租车",
+     "end": "。"
+    },
+    {
+     "id": "o6",
+     "zh": "你每天怎么上学？",
+     "vi": "Mỗi ngày bạn đi học bằng gì?",
+     "tiles": [
+      "你",
+      "每天",
+      "怎么",
+      "上学"
+     ],
+     "extra": "几点",
+     "end": "？"
+    },
+    {
+     "id": "o7",
+     "zh": "我每天早上七点坐地铁上学。",
+     "vi": "Mỗi ngày mình đi tàu điện ngầm đi học lúc 7 giờ sáng.",
+     "tiles": [
+      "我",
+      "每天",
+      "早上七点",
+      "坐地铁",
+      "上学"
+     ],
+     "extra": "下班",
+     "end": "。"
+    },
+    {
+     "id": "o8",
+     "zh": "他每天下午五点坐火车下班。",
+     "vi": "Chú ấy đi tàu hỏa tan làm về lúc 5 giờ chiều mỗi ngày.",
+     "tiles": [
+      "他",
+      "每天",
+      "下午五点",
+      "坐火车",
+      "下班"
+     ],
+     "extra": "上班",
+     "end": "。"
+    }
+   ]
+  },
+  {
+   "k": "tra-loi",
+   "type": "speak",
+   "t": "Nghe hỏi, nói trả lời",
+   "d": "Nghe câu hỏi, bấm micro nói câu trả lời, nhận sao",
+   "c": "var(--sun)",
+   "n": "说",
+   "qs": [
+    {
+     "id": "s1",
+     "q": "你妈妈怎么上班？",
+     "qv": "Mẹ con đi làm bằng gì?",
+     "a": "我妈妈坐公共汽车上班。",
+     "apy": "Wǒ māma zuò gōnggòng qìchē shàngbān.",
+     "need": [
+      [
+       "坐",
+       "开车",
+       "走路",
+       "骑"
+      ],
+      [
+       "上班"
+      ]
+     ],
+     "alt": [
+      "不工作",
+      "不上班"
+     ],
+     "hint": "Nhà con đi xe máy? Con nói 骑摩托车 (qí mótuōchē)."
+    },
+    {
+     "id": "s2",
+     "q": "你每天几点上学？怎么上学？",
+     "qv": "Mỗi ngày con đi học lúc mấy giờ, bằng gì?",
+     "a": "我每天早上七点坐校车上学。",
+     "apy": "Wǒ měitiān zǎoshang qī diǎn zuò xiàochē shàngxué.",
+     "need": [
+      [
+       "点"
+      ],
+      [
+       "坐",
+       "开车",
+       "走路",
+       "骑"
+      ],
+      [
+       "上学"
+      ]
+     ],
+     "hint": "Nhà con đi xe máy? Con nói 骑摩托车 (qí mótuōchē)."
+    },
+    {
+     "id": "s3",
+     "q": "你爸爸几点下班？怎么下班？",
+     "qv": "Bố con tan làm lúc mấy giờ, về bằng gì?",
+     "a": "我爸爸下午五点开车下班。",
+     "apy": "Wǒ bàba xiàwǔ wǔ diǎn kāichē xiàbān.",
+     "need": [
+      [
+       "点"
+      ],
+      [
+       "坐",
+       "开车",
+       "走路",
+       "骑"
+      ]
+     ],
+     "alt": [
+      "不工作",
+      "不上班"
+     ],
+     "hint": "Nhà con đi xe máy? Con nói 骑摩托车 (qí mótuōchē)."
+    },
+    {
+     "id": "s4",
+     "q": "你坐地铁上学吗？",
+     "qv": "Con có đi tàu điện ngầm đi học không?",
+     "a": "不，我坐校车上学。",
+     "apy": "Bù, wǒ zuò xiàochē shàngxué.",
+     "need": [
+      [
+       "坐",
+       "开车",
+       "走路",
+       "骑"
+      ],
+      [
+       "上学"
+      ]
+     ],
+     "hint": "Nhà con đi xe máy? Con nói 骑摩托车 (qí mótuōchē)."
+    },
+    {
+     "id": "s5",
+     "q": "她怎么上班？",
+     "qv": "Nhìn tranh: Cô ấy đi làm bằng gì?",
+     "img": "chu-zu-che",
+     "a": "她坐出租车上班。",
+     "apy": "Tā zuò chūzūchē shàngbān.",
+     "need": [
+      [
+       "出租车",
+       "的士"
+      ],
+      [
+       "上班"
+      ]
+     ]
+    },
+    {
+     "id": "s6",
+     "q": "她怎么上学？",
+     "qv": "Nhìn tranh: Bạn ấy đi học bằng gì?",
+     "img": "di-tie",
+     "a": "她坐地铁上学。",
+     "apy": "Tā zuò dìtiě shàngxué.",
+     "need": [
+      [
+       "地铁"
+      ],
+      [
+       "上学"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
