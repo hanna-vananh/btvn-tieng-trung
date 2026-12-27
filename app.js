@@ -107,7 +107,7 @@ const headT=()=>`${U.t} · ${LS.t} · <span class="zh">${LS.zh}</span> · ${T.t}
 function pageText(D){chrome(headT());
   app.innerHTML=crumb([[U.id,U.t],[U.id+'-'+LS.id,LS.t],[0,T.t]])+`<div class="card"><h1>Bài tập ${T.t}</h1><p class="muted">Con làm lần lượt từng bài. Làm lại được nhiều lần, web giữ điểm cao nhất.</p></div>
   <div class="menu">${D.games.map(g=>{const b=best(DIR+'/'+g.k),n=tries(DIR+'/'+g.k).length;return`<a href="#${DIR}-${g.k}"><span class="n zh" style="background:${g.c}">${g.n}</span><span><b>${g.t}</b><span>${g.d}</span><span style="display:block">${b?`${b.st===null?esc(b.score):`${stars5(b.st)}<br>Cao nhất: ${esc(b.score)}`} · đã làm ${n} lần`:'Chưa làm'}</span></span></a>`}).join('')}</div>
-  <div class="card" style="text-align:center"><p>Làm xong hết các bài, con bấm vào đây để gửi cô nhé.</p><a class="big go send" href="#${DIR}-${SUM}">Tổng kết và gửi cho cô ➜</a></div>`}
+  ${D.games.every(g=>tries(DIR+'/'+g.k).length)?`<a class="big go send" href="#${DIR}-${SUM}">Xem kết quả và gửi cho cô ➜</a>`:''}`}
 async function pageResults(){chrome('Kết quả của con');
   let h='';
   for(const u of CAT.units)for(const l of u.lessons)for(const t of l.texts){const d=[u.id,l.id,t.id].join('-');let D;try{D=await load(d)}catch(e){continue}
@@ -341,11 +341,11 @@ function drawSpeak(msg){
 function resultSpeak(){
   const s=S,rows=s.qs.map((id,i)=>({q:spk(id),r:s.res[id]||{},i})),ids=rows.map(x=>x.r.box).filter(Boolean),n=rows.length;ses.set('st',null);S=null;
   save(DIR+'/'+G.k,{score:`Đã thu ${ids.length}/${n} câu`,st:null,wrong:[]});chrome(headT());
-  app.innerHTML=`<div class="top">${backBtn()}</div><div class="card rs"><p class="who">${esc(nameNow())}</p><p class="muted">${G.t}<br>${U.t} · ${LS.t} · ${T.t} · ${when(Date.now())}</p>
+  app.innerHTML=`<div class="card rs"><p class="who">${esc(nameNow())}</p><p class="muted">${G.t}<br>${U.t} · ${LS.t} · ${T.t} · ${when(Date.now())}</p>
    <p class="score" style="font-size:30px">Đã thu ${ids.length}/${n} câu</p><p class="saved" id="boxall" role="status" data-ids="${ids.join(' ')}"></p><button class="back hide" id="resend">Gửi lại ngay</button></div>
    <div class="card"><h2>Từng câu của con</h2>${rows.map(({q,r,i})=>`<div class="err"><b>Câu ${i+1}.</b> <span class="zh">${esc(q.q)}</span> ${r.box?`<span data-box="${r.box}"></span>`:'<span class="x">Con chưa thu</span>'}${r.url?`<audio controls src="${r.url}" style="width:100%;margin-top:6px"></audio>`:''}<br><span class="v zh">Câu mẫu: ${esc(q.a)}</span></div>`).join('')}</div>
-   <div class="card" id="foot" style="text-align:center"></div><div class="row"><button class="big" id="again">Làm lại</button><button class="big" data-home>Về ${T.t}</button></div>`;
-  wireBack();paintBox();foot();$('#again').addEventListener('click',()=>route());$('#resend').addEventListener('click',()=>pump());scrollTo(0,0);
+   <div id="foot"></div>`;
+  paintBox();foot();$('#resend').addEventListener('click',()=>pump());scrollTo(0,0);
 }
 
 /* ---------- results: count, save under the child's name, show ---------- */
@@ -366,12 +366,12 @@ function result(){
   save(DIR+'/'+G.k,{score:r.score,st:r.st,wrong:r.wrong});
   const r5=Math.round(r.st*2)/2,msg=r5>=4.5?'Xuất sắc!':r5>=4?'Giỏi lắm!':r5>=3?'Khá tốt, cố thêm chút nữa nhé!':'Con luyện lại thêm nhé!',now=when(Date.now());
   chrome(headT());
-  app.innerHTML=`<div class="top">${backBtn()}</div><div class="card rs"><p class="who">${esc(nameNow())}</p><p class="muted">${G.t}<br>${U.t} · ${LS.t} · ${T.t} · ${now}</p>
+  app.innerHTML=`<div class="card rs"><p class="who">${esc(nameNow())}</p><p class="muted">${G.t}<br>${U.t} · ${LS.t} · ${T.t} · ${now}</p>
    <p class="score" ${r.score.length>15?'style="font-size:24px"':''}>${r.score}</p><div class="stars">${stars5(r5)}</div><p style="font-weight:700;font-size:20px">${msg}</p>${r.sub?`<p class="muted">${r.sub}</p>`:''}<p class="saved" id="sv">Đã lưu kết quả cho ${esc(nameNow())}</p></div>
    <div class="card"><h2>${r.title||'Các câu cần xem lại'}</h2>${r.body||'<p class="v" style="text-align:center">Đúng hết ngay lần đầu. Tuyệt vời!</p>'}</div>
-   <div class="card" id="foot" style="text-align:center"></div><div class="row"><button class="big" id="again">Làm lại</button><button class="big" data-home>Về ${T.t}</button></div>`;
+   <div id="foot"></div>`;
   if(!mem.get('btvn-log')){const e=$('#sv');e.textContent='Máy này không cho lưu điểm. Con làm hết các bài một lần rồi gửi cô nhé.';e.style.cssText='background:#fdeaee;color:#9b1c31'}
-  wireBack();$('#again').addEventListener('click',()=>route());
+  wireBack();
   foot();
   scrollTo(0,0);
 }
@@ -388,7 +388,7 @@ const sentLog=()=>mem.get('btvn-nop',{});
 function foot(){ // what comes after a game: the next one not done yet, or the summary
   const f=$('#foot');if(!f)return;const k=G.k;
   load(DIR).then(D=>{if(!f.isConnected)return;const i=D.games.findIndex(g=>g.k===k),nx=[...D.games.slice(i+1),...D.games.slice(0,i)].find(g=>!tries(DIR+'/'+g.k).length);
-    f.innerHTML=nx?`<a class="big go send" href="#${DIR}-${nx.k}">Bài tiếp theo: ${nx.t} ➜</a><p class="muted">Làm hết các bài, con sẽ có nút gửi kết quả cho cô.</p>`:`<p><b>Con đã làm hết các bài!</b></p><a class="big go send" href="#${DIR}-${SUM}">Xem tổng kết và gửi cho cô ➜</a>`})}
+    f.innerHTML=nx?`<a class="big go send" href="#${DIR}-${nx.k}">Bài tiếp theo ➜</a>`:`<a class="big go send" href="#${DIR}-${SUM}">Xem kết quả cả buổi ➜</a>`})}
 async function pageSum(D,my){
   const sp=D.games.find(g=>g.type==='speak'),rec=sp?await Promise.all(sp.qs.map(async q=>({q,x:await getTake(q.id)}))):[];
   if(my!==turn)return;chrome(headT());
@@ -397,17 +397,17 @@ async function pageSum(D,my){
     games:done.map(g=>{const b=best(DIR+'/'+g.k);return{t:g.t,score:b.score,st:b.st,n:tries(DIR+'/'+g.k).length,wrong:b.wrong||[]}})};
   const sig=JSON.stringify([data,got.map(r=>r.x.box)]);
   app.innerHTML=`<div class="top">${backBtn()}</div><div class="card rs"><p class="who">${esc(nameNow())}</p><p class="muted">${U.t} · ${LS.t} · ${T.t}</p><p class="score" style="font-size:28px">Đã làm ${data.done} bài</p></div>
-   ${D.games.map(g=>{const b=best(DIR+'/'+g.k),speak=g===sp;return`<div class="card"><h2>${g.t}</h2>${b?(speak?`<p><b>${esc(b.score)}</b>. Con bấm nghe lại giọng của mình nhé.</p>`:`<p>${stars5(b.st)} <b>${esc(b.score)}</b></p>${b.wrong?.length?`<details><summary>Xem ${b.wrong.length} câu cần ôn lại</summary><ul class="zh">${b.wrong.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></details>`:'<p class="v">Đúng hết ngay lần đầu. Tuyệt vời!</p>'}`):`<p class="x">Con chưa làm bài này.</p><a class="big go send" href="#${DIR}-${g.k}">Làm bài này ➜</a>`}
+   ${D.games.map(g=>{const b=best(DIR+'/'+g.k),speak=g===sp;return`<div class="card"><h2>${g.t}</h2>${b?(speak?`<p><b>${esc(b.score)}</b>. Con bấm nghe lại giọng của mình nhé.</p>`:`<p>${stars5(b.st)} <b>${esc(b.score)}</b></p>${b.wrong?.length?`<details><summary>Xem ${b.wrong.length} câu cần ôn lại</summary><ul class="zh">${b.wrong.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></details>`:'<p class="v">Đúng hết ngay lần đầu. Tuyệt vời!</p>'}`):`<p class="x">Con chưa làm bài này.</p>`}
     ${speak&&b?rec.map(({q,x},i)=>`<div class="err"><span class="zh">${esc(q.q)}</span> ${x?`<span data-box="${x.box}"></span><audio controls preload="metadata" src="${URL.createObjectURL(x.blob)}" style="width:100%;margin-top:6px"></audio>`:'<span class="x">Con chưa thu</span>'}</div>`).join(''):''}</div>`}).join('')}
-   <div class="card" style="text-align:center">${left.length?`<p class="must">Con còn ${left.length} bài chưa làm. Làm hết rồi gửi cô nhé.</p>`:''}<button class="big go" id="sendall" ${done.length?'':'disabled'}>Gửi kết quả cho cô</button><p class="saved" id="sendst" role="status" style="margin-top:12px"></p><button class="back hide" id="cp">Chép kết quả để gửi qua Zalo</button></div>`;
+   <div class="card" style="text-align:center">${left.length?`<p class="must">Con còn ${left.length} bài chưa làm. Làm hết rồi gửi cô nhé.</p><a class="big go send" href="#${DIR}-${left[0].k}">Bài tiếp theo ➜</a>`:'<button class="big go" id="sendall">Gửi kết quả cho cô</button>'}<p class="saved" id="sendst" role="status" style="margin-top:12px"></p><button class="back hide" id="cp">Chép kết quả để gửi qua Zalo</button></div>`;
   wireBack();
   const paint=()=>{const b=$('#sendall'),e=$('#sendst');if(!b)return;const last=sentLog()[who]?.[DIR],same=last?.sig===sig,st=same?boxState(last.id):'';
     const wt=got.filter(r=>/wait|sending|retry/.test(boxState(r.x.box))).length;
-    b.disabled=!done.length||same&&st!=='bad';b.textContent=same&&st==='ok'?'Đã gửi cho cô ✓':same&&st!=='bad'?'Đang gửi…':last?'Gửi lại kết quả mới cho cô':'Gửi kết quả cho cô';
+    b.disabled=same&&st!=='bad';b.textContent=same&&st==='ok'?'Đã gửi cho cô ✓':same&&st!=='bad'?'Đang gửi…':last?'Gửi lại kết quả mới cho cô':'Gửi kết quả cho cô';
     e.textContent=st==='ok'?(wt?`Cô đã nhận điểm. Còn ${wt} bản thu đang gửi, con đợi một chút nhé.`:`Cô đã nhận kết quả của con lúc ${when(last.t)}. Con làm tốt lắm!`):/wait|sending/.test(st)?'Đang gửi, con đợi một chút nhé.':st==='retry'?'Mạng yếu, web sẽ tự gửi lại. Con giữ trang này mở nhé.':st==='bad'?'Chưa gửi được. Con bấm gửi lại nhé.':'';
     e.classList.toggle('hide',!e.textContent);$('#cp').classList.toggle('hide',!/retry|bad/.test(st))};
-  onBox=paint;paintBox();
-  $('#sendall').addEventListener('click',()=>{const id=queue(null,{kind:'ket-qua',...data}),l=sentLog();(l[who]??={})[DIR]={id,sig,t:Date.now()};mem.set('btvn-nop',l);paint()});
+  onBox=paint;if(left.length)$('#sendst').classList.add('hide');paintBox();
+  $('#sendall')?.addEventListener('click',()=>{const id=queue(null,{kind:'ket-qua',...data}),l=sentLog();(l[who]??={})[DIR]={id,sig,t:Date.now()};mem.set('btvn-nop',l);paint()});
   $('#cp').addEventListener('click',async e=>{const b=e.currentTarget,tx=[`${data.name} · ${data.lesson}`,...data.games.map(g=>`${g.t}: ${g.score}${g.st===null?'':` (${g.st} sao)`}`)].join('\n');
     try{await navigator.clipboard.writeText(tx);b.textContent='Đã chép, con dán vào Zalo nhé'}catch(_){b.textContent='Chưa chép được, con chụp màn hình nhé'}});
 }
