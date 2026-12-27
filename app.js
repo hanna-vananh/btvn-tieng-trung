@@ -52,12 +52,29 @@ function chrome(title){
   $('#tools').innerHTML=who&&!S?'<button id="swap">Đổi tên học sinh</button><a href="#ket-qua">Kết quả của con</a>':'';
   $('#swap')?.addEventListener('click',()=>{who='';ses.set('btvn-who',null);route()});
 }
+/* ---------- opened inside Zalo, Messenger...: every game works there, but those apps often block the microphone,
+   so offer one tap to the phone's own browser. The lesson travels in ?b=, the child's name never does. ---------- */
+const HOSTED=!/claude/.test(location.hostname),UA=navigator.userAgent,ANDROID=/Android/.test(UA),IOS=/iPhone|iPad|iPod/.test(UA);
+const APP=/Zalo/i.test(UA)?'Zalo':/FBAN|FBAV|FB_IAB|Messenger/.test(UA)?'Facebook':'ứng dụng này';
+const INAPP=HOSTED&&(/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|TikTok|musical_ly/i.test(UA)||ANDROID&&/; wv\)/.test(UA)||IOS&&!/Safari\//.test(UA));
+const pageUrl=()=>location.origin+location.pathname+(location.hash.length>1?'?b='+encodeURIComponent(location.hash.slice(1)):'');
+function outUrl(){const u=pageUrl(),bare=u.replace(/^https?:\/\//,'');
+  return ANDROID?`intent://${bare}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u)};end`:IOS?'x-safari-https://'+bare:u}
+const outBox=()=>INAPP?`<div class="card out"><p><b>Con đang mở trong ${APP}.</b> Bài nghe và trò chơi vẫn làm bình thường. Để máy thu âm và chấm bài nói, con bấm nút này nhé:</p>
+  <a class="big go send" id="out" href="${esc(outUrl())}">Mở bằng ${IOS?'Safari':'Chrome'}</a>
+  <div class="hide" id="outhow"><p>Nếu chưa chuyển được, con bấm dấu ba chấm ở góc màn hình rồi chọn mở bằng trình duyệt. Hoặc chép link rồi dán vào ${IOS?'Safari':'Chrome'}:</p><input type="text" id="outurl" readonly aria-label="Link bài tập" value="${esc(pageUrl())}"><p><button class="back" id="outcp">Chép link</button></p></div></div>`:'';
+function wireOut(){
+  $('#out')?.addEventListener('click',()=>{stopAll();setTimeout(()=>{if(!document.hidden)$('#outhow')?.classList.remove('hide')},1500)});
+  $('#outcp')?.addEventListener('click',async e=>{const b=e.currentTarget,f=$('#outurl');let ok=false;
+    try{await navigator.clipboard.writeText(f.value);ok=true}catch(_){f.focus();f.setSelectionRange(0,999);try{ok=document.execCommand('copy')}catch(_){}}
+    b.textContent=ok?'Đã chép link':'Con nhấn giữ vào link ở trên để chép nhé'});
+}
 function login(){
   S=null;chrome();
   app.innerHTML=`<div class="card"><h1>Con tên là gì?</h1><p class="muted">Web lưu điểm từng bài theo tên con. Lần sau con chọn đúng tên này nhé.</p>
-  <form id="lf"><p><input id="nm" type="text" maxlength="24" autocomplete="off" required aria-label="Tên của con" placeholder="Ví dụ: Minh Anh"></p><p><button class="big go">Vào làm bài</button></p></form><div id="pl"></div></div>`;
+  <form id="lf"><p><input id="nm" type="text" maxlength="24" autocomplete="off" required aria-label="Tên của con" placeholder="Ví dụ: Minh Anh"></p><p><button class="big go">Vào làm bài</button></p></form><div id="pl"></div></div>${outBox()}`;
   $('#lf').addEventListener('submit',e=>{e.preventDefault();const n=$('#nm').value.normalize('NFC').trim().replace(/\s+/g,' '),id=idOf(n);if(!id)return;if(!players[id]){players[id]={name:n};mem.set('btvn-players',players)}enter(id)});
-  list();
+  wireOut();list();
 }
 function enter(id){who=id;ses.set('btvn-who',id);route()}
 function list(){
@@ -230,13 +247,13 @@ let dict=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const mics={dict:{off:false,bad:0,quiet:0,ok:false},speech:{off:false,bad:0,quiet:0,ok:false}};
 const usable=k=>(k==='dict'?dict:SR)&&!mics[k].off&&mics[k].bad<2;
 const engine=()=>usable('dict')?'dict':usable('speech')?'speech':'';
-const TIP=/claude/.test(location.hostname)?'':' Muốn máy tự chấm, con mở link này bằng Chrome hoặc Safari (đang ở trong Zalo thì bấm dấu ba chấm, chọn mở bằng trình duyệt) và bấm cho phép dùng micro.';
+const TIP=HOSTED&&!INAPP?' Muốn máy tự chấm, con mở link này bằng Chrome hoặc Safari và bấm cho phép dùng micro.':'';
 let noTape=false; // microphone refused: go on without recording and do not ask again
 const micReset=()=>{noTape=false;for(const m of Object.values(mics)){m.off=false;m.bad=0;m.quiet=0}};
 function micNote(k,res){ // learn from how one try ended; true = nothing was heard, just try again
   const m=mics[k];if(res.text){m.ok=true;m.bad=m.quiet=0;return false}
   if(/^(no-speech|stopped|viewer_stopped)$/.test(res.err)){if(++m.quiet>=3){m.quiet=0;m.bad=2}return true}
-  if(/^(not_granted|not-allowed)$/.test(res.err)&&!m.ok){noTape=true;if(k==='dict'){mics.dict.off=mics.speech.off=true}else m.off=true}
+  if(/^(not_granted|not-allowed)$/.test(res.err)&&!m.ok){if(!HOSTED)noTape=true;if(k==='dict'){mics.dict.off=mics.speech.off=true}else m.off=true}
   else if(/^(unavailable|service-not-allowed|language-not-supported)$/.test(res.err)&&!m.ok)m.off=true;
   else if(!/^(dismissed|hidden)$/.test(res.err))m.bad++;
   return false}
@@ -314,8 +331,8 @@ function drawSpeak(msg){
      <p class="muted">${esc(noTape?'Máy này chưa dùng được micro, con vẫn làm bài bình thường: nghe câu hỏi, nói to câu trả lời, nghe câu mẫu rồi cùng bố mẹ chấm sao nhé.'+TIP:msg||'Máy này chưa tự chấm được giọng nói. Con thu câu trả lời, nghe lại, rồi bố mẹ chấm sao giúp con nhé.'+TIP)}</p>
      <div class="row rate ${r.url||noTape?'':'hide'}">${[1,2,3,4,5].map(v=>`<button data-v="${v}" class="${r.s===v&&r.self?'sel':''}">${v} ★</button>`).join('')}</div>${dict||SR?'<p style="text-align:center"><button class="back" id="auto">Thử cho máy chấm lại</button></p>':''}`}
    <div class="row" style="margin-top:10px"><button id="ma" style="background:${open?'var(--mint)':'#eee'}" ${open?'':'disabled'}>${open?'Câu trả lời mẫu':`Câu trả lời mẫu (${r.n}/${ENOUGH})`}</button></div>
-   <div class="ans hide" id="ans"><p class="zh" style="font-size:22px;margin:0">${esc(q.a)}</p><p class="pyf muted" style="margin:0">${esc(q.apy)}</p></div>${nextBtn(S.i,n,r.n)}</div>`;
-  wireBack();
+   <div class="ans hide" id="ans"><p class="zh" style="font-size:22px;margin:0">${esc(q.a)}</p><p class="pyf muted" style="margin:0">${esc(q.apy)}</p></div>${nextBtn(S.i,n,r.n)}</div>${kind?'':outBox()}`;
+  wireBack();wireOut();
   $('#p1').addEventListener('click',e=>{stopAll();playA(q.id,e.currentTarget)});
   $('#p2').addEventListener('click',e=>{stopAll();playA(q.id+'-cham',e.currentTarget)});
   $('#ma').addEventListener('click',()=>{const a=$('#ans');a.classList.toggle('hide');if(!a.classList.contains('hide'))playA(q.id+'-mau')});
@@ -378,7 +395,7 @@ function result(){
    <p class="score" ${r.score.length>15?'style="font-size:24px"':''}>${r.score}</p><div class="stars">${stars5(r5)}</div><p style="font-weight:700;font-size:20px">${msg}</p>${r.sub?`<p class="muted">${r.sub}</p>`:''}<p class="saved" id="sv">Đã lưu kết quả cho ${esc(nameNow())}</p></div>
    <div class="card"><h2>${r.title||'Các câu cần xem lại'}</h2>${r.body||'<p class="v" style="text-align:center">Đúng hết ngay lần đầu. Tuyệt vời!</p>'}</div>
    <div class="card" style="text-align:center"><p>Con bấm nút để gửi kết quả cho Yunying <span class="zh">老师</span>. Phiếu mở ra đã có sẵn điểm, con chỉ cần chọn tên mình rồi bấm nút gửi ở cuối phiếu (Gửi / Submit / <span class="zh">提交</span>).</p>
-    <a class="big go send" id="send" target="_blank" rel="noopener" href="${esc(formLink(r,r5,now))}">Gửi kết quả cho cô</a>
+    <a class="big go send" id="send" ${INAPP?'':'target="_blank" rel="noopener"'} href="${esc(formLink(r,r5,now))}">Gửi kết quả cho cô</a>
     <p class="muted">Nếu phiếu không mở được, con chép kết quả rồi dán vào Zalo gửi cô nhé.</p><button class="back" id="cp">Chép kết quả</button></div>
    <div class="row"><button class="big" id="again">Làm lại</button><button class="big go" data-home>Bài khác</button></div>`;
   if(!mem.get('btvn-log')){const e=$('#sv');e.textContent='Máy này không cho lưu điểm. Con nhớ bấm Gửi kết quả cho cô nhé.';e.style.cssText='background:#fdeaee;color:#9b1c31'}
@@ -412,6 +429,7 @@ async function route(back){
   scrollTo(0,0);
 }
 function fail(){app.innerHTML='<div class="card"><h1>Chưa mở được bài</h1><p>Con kiểm tra mạng rồi bấm thử lại nhé.</p><button class="big go" id="rt">Thử lại</button></div>';$('#rt').addEventListener('click',()=>route())}
+{const b=new URLSearchParams(location.search).get('b');if(b!==null)history.replaceState(null,'',location.pathname+(/^[a-z0-9-]+$/.test(b)?'#'+b:location.hash))}
 addEventListener('hashchange',()=>route());
 route(true).then(()=>ses.set('mic',null));
 window.claude?.use?.('dictation')?.then(d=>{dict=d;if(d&&G?.type==='speak'&&S&&!ear&&!tape)drawSpeak()}).catch(()=>{});

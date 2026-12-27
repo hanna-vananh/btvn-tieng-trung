@@ -150,3 +150,4 @@ summary{cursor:pointer;min-height:32px}
 @media(min-width:620px){.units.two{grid-template-columns:1fr 1fr}.mem{grid-template-columns:repeat(4,minmax(0,1fr))}.tile .fr{font-size:28px}.wag .t{font-size:20px}.unit img{height:190px}}
 
 .send{display:grid;place-items:center;text-decoration:none;margin:12px 0;color:var(--ink);font-weight:700;border-radius:18px;min-height:52px;padding:8px 14px}
+.out{border-color:#ffe38a;font-size:16px}
