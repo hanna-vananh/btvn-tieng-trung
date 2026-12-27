@@ -386,6 +386,7 @@ async function getTake(q){const k=takeKey(q);return takes.get(k)||await kv.run('
 function dropTakes(id){for(const k of takes.keys())if(k.startsWith(id+'|'))takes.delete(k);kv.run('readwrite',s=>s.delete(IDBKeyRange.bound(id+'|',id+'|\uffff')),'keep')}
 const sentLog=()=>mem.get('btvn-nop',{});
 function foot(){ // what comes after a game: the next one not done yet, or the summary
+  $('#tools').innerHTML=''; // only one button on this screen
   const f=$('#foot');if(!f)return;const k=G.k;
   load(DIR).then(D=>{if(!f.isConnected)return;const i=D.games.findIndex(g=>g.k===k),nx=[...D.games.slice(i+1),...D.games.slice(0,i)].find(g=>!tries(DIR+'/'+g.k).length);
     f.innerHTML=nx?`<a class="big go send" href="#${DIR}-${nx.k}">Bài tiếp theo ➜</a>`:`<a class="big go send" href="#${DIR}-${SUM}">Xem kết quả cả buổi ➜</a>`})}
