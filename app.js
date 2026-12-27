@@ -77,7 +77,7 @@ function welcome(){ // asks to move to the real browser as soon as the link is o
 }
 function login(){
   S=null;chrome();
-  app.innerHTML=`<div class="card"><h1>Con tên là gì?</h1><p class="muted">Web lưu điểm từng bài theo tên con. Lần sau con chọn đúng tên này nhé.</p>
+  app.innerHTML=`<div class="card"><h1>Con tên là gì?</h1><p class="muted">Con gõ đúng tên cô gọi ở lớp, cả tên đệm nhé. Điểm và bản thu sẽ gửi cho cô theo tên này.</p>
   <form id="lf"><p><input id="nm" type="text" maxlength="24" autocomplete="off" required aria-label="Tên của con" placeholder="Ví dụ: Minh Anh"></p><p><button class="big go">Vào làm bài</button></p></form><div id="pl"></div></div>`;
   $('#lf').addEventListener('submit',e=>{e.preventDefault();const n=$('#nm').value.normalize('NFC').trim().replace(/\s+/g,' '),id=idOf(n);if(!id)return;if(!players[id]){players[id]={name:n};mem.set('btvn-players',players)}enter(id)});
   list();
@@ -89,7 +89,7 @@ function list(){
   $$('[data-p]').forEach(b=>b.addEventListener('click',()=>enter(b.dataset.p)));
   $$('[data-rm]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.rm;
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Xóa cả điểm?';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Xóa'}},4000);return}
-    delete players[id];delete log[id];mem.set('btvn-players',players);mem.set('btvn-log',log);list()}));
+    delete players[id];delete log[id];dropTakes(id);mem.set('btvn-players',players);mem.set('btvn-log',log);list()}));
 }
 async function progress(texts){let n=0,d=0;for(const dir of texts){try{const x=await load(dir);n+=x.games.length;d+=x.games.filter(g=>tries(dir+'/'+g.k).length).length}catch(e){}}return{n,d}}
 function pills(){$$('[data-dirs]').forEach(async p=>{const {n,d}=await progress(p.dataset.dirs.split(','));if(!p.isConnected)return;p.textContent=d>=n&&n?'Đã làm hết '+n+' bài':`Đã làm ${d}/${n} bài`;p.classList.toggle('done',d>=n&&n>0)})}
@@ -106,7 +106,8 @@ function pageLesson(){chrome(`${U.t} · ${LS.t} · <span class="zh">${LS.zh}</sp
 const headT=()=>`${U.t} · ${LS.t} · <span class="zh">${LS.zh}</span> · ${T.t}`;
 function pageText(D){chrome(headT());
   app.innerHTML=crumb([[U.id,U.t],[U.id+'-'+LS.id,LS.t],[0,T.t]])+`<div class="card"><h1>Bài tập ${T.t}</h1><p class="muted">Con làm lần lượt từng bài. Làm lại được nhiều lần, web giữ điểm cao nhất.</p></div>
-  <div class="menu">${D.games.map(g=>{const b=best(DIR+'/'+g.k),n=tries(DIR+'/'+g.k).length;return`<a href="#${DIR}-${g.k}"><span class="n zh" style="background:${g.c}">${g.n}</span><span><b>${g.t}</b><span>${g.d}</span><span style="display:block">${b?`${b.st===null?esc(b.score):`${stars5(b.st)}<br>Cao nhất: ${esc(b.score)}`} · đã làm ${n} lần`:'Chưa làm'}</span></span></a>`}).join('')}</div>`}
+  <div class="menu">${D.games.map(g=>{const b=best(DIR+'/'+g.k),n=tries(DIR+'/'+g.k).length;return`<a href="#${DIR}-${g.k}"><span class="n zh" style="background:${g.c}">${g.n}</span><span><b>${g.t}</b><span>${g.d}</span><span style="display:block">${b?`${b.st===null?esc(b.score):`${stars5(b.st)}<br>Cao nhất: ${esc(b.score)}`} · đã làm ${n} lần`:'Chưa làm'}</span></span></a>`}).join('')}</div>
+  <div class="card" style="text-align:center"><p>Làm xong hết các bài, con bấm vào đây để gửi cô nhé.</p><a class="big go send" href="#${DIR}-${SUM}">Tổng kết và gửi cho cô ➜</a></div>`}
 async function pageResults(){chrome('Kết quả của con');
   let h='';
   for(const u of CAT.units)for(const l of u.lessons)for(const t of l.texts){const d=[u.id,l.id,t.id].join('-');let D;try{D=await load(d)}catch(e){continue}
@@ -250,17 +251,17 @@ function drawOrder(mark){
    Recordings go to the teacher's own Google Drive through an Apps Script web app. They are never stored on this site. */
 const REC_URL='https://script.google.com/macros/s/AKfycby_nc9nsU0MJjAK3ZJrGscILbJRmSRo_KQEIgksZPnzoPgQkjMxH_WhrhtAv7kYeTba4w/exec';
 const spk=id=>G.qs.find(q=>q.id===id);
-const kv={db:null,open(){return this.db??=new Promise((ok,no)=>{const r=indexedDB.open('btvn-ghi-am',1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})},
-  async run(mode,f){try{const s=(await this.open()).transaction('q',mode).objectStore('q'),r=f(s);return await new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}catch(e){return null}}};
+const kv={db:null,open(){return this.db??=new Promise((ok,no)=>{const r=indexedDB.open('btvn-ghi-am',2);r.onupgradeneeded=()=>{const d=r.result;for(const[n,k]of[['q','id'],['keep','key']])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:k})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})},
+  async run(mode,f,name='q'){try{const s=(await this.open()).transaction(name,mode).objectStore(name),r=f(s);return await new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}catch(e){return null}}};
 /* outbox: a recording stays on the phone until the teacher's side says it has it, so a bad connection loses nothing */
-const outbox=new Map,boxState=id=>outbox.get(id)?.state||((mem.get('btvn-sent')||[]).includes(id)?'ok':'bad');let sending=false,again=0;
+const outbox=new Map,boxState=id=>outbox.get(id)?.state||((mem.get('btvn-sent')||[]).includes(id)?'ok':'bad');let sending=false,again=0,onBox=null;
 const b64=b=>new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(b)});
 function queue(blob,meta){const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),o={id,blob,meta,state:'wait'};outbox.set(id,o);kv.run('readwrite',s=>s.put({id,blob,meta}));pump();return id}
 async function pump(){
   if(sending)return;sending=true;clearTimeout(again);let bad=0;
   for(const o of[...outbox.values()]){if(o.state!=='wait'&&o.state!=='retry')continue;
     o.state='sending';paintBox();const c=new AbortController,t=setTimeout(()=>c.abort(),120000);let r=null;
-    try{r=await fetch(REC_URL,{method:'POST',body:JSON.stringify({id:o.id,...o.meta,type:o.blob.type,data:await b64(o.blob)}),signal:c.signal}).then(x=>x.json())}catch(e){}clearTimeout(t);
+    try{r=await fetch(REC_URL,{method:'POST',body:JSON.stringify(o.blob?{id:o.id,...o.meta,type:o.blob.type,data:await b64(o.blob)}:{id:o.id,...o.meta}),signal:c.signal}).then(x=>x.json())}catch(e){}clearTimeout(t);
     if(r?.ok){o.state='ok';mem.set('btvn-sent',[...(mem.get('btvn-sent')||[]),o.id].slice(-300));kv.run('readwrite',s=>s.delete(o.id))}
     else if(/^(size|data)$/.test(r?.why)){o.state='bad';kv.run('readwrite',s=>s.delete(o.id))}
     else{o.state='retry';bad++}
@@ -273,7 +274,7 @@ kv.run('readonly',s=>s.getAll()).then(a=>{for(const x of a||[])if(!outbox.has(x.
 const BOX={wait:'Chờ gửi',sending:'Đang gửi…',ok:'Đã gửi cho cô ✓',retry:'Mạng yếu, web sẽ tự gửi lại',bad:'Chưa gửi được, con thu lại câu này nhé'};
 function paintBox(){
   $$('[data-box]').forEach(e=>{const st=boxState(e.dataset.box);e.textContent=BOX[st];e.className='sent '+st});
-  const all=$('#boxall');if(!all)return;const a=all.dataset.ids.split(' ').filter(Boolean).map(boxState),k=a.filter(x=>x==='ok').length,w=a.some(x=>/wait|sending|retry/.test(x));
+  onBox?.();const all=$('#boxall');if(!all)return;const a=all.dataset.ids.split(' ').filter(Boolean).map(boxState),k=a.filter(x=>x==='ok').length,w=a.some(x=>/wait|sending|retry/.test(x));
   all.textContent=!a.length?'Con chưa thu âm câu nào.':k===a.length?'Cô đã nhận đủ bản thu của con. Cô sẽ nghe và chấm nhé!':w?`Đã gửi ${k}/${a.length} câu. Con đợi gửi xong rồi hãy đóng trang nhé.`:'Có câu chưa gửi được, con làm lại bài giúp cô nhé.';
   $('#resend')?.classList.toggle('hide',!a.includes('retry'))}
 
@@ -317,15 +318,15 @@ function drawSpeak(msg){
    ${r.url?`<audio controls src="${r.url}" style="width:100%;margin-top:8px"></audio>`:''}
    <div class="row" style="margin-top:10px"><button id="ma" style="background:${open?'var(--mint)':'#eee'}" ${open?'':'disabled'}>${open?'Câu trả lời mẫu':`Câu trả lời mẫu (mở sau 2 lần thu)`}</button></div>
    <div class="ans hide" id="ans"><p class="zh" style="font-size:22px;margin:0">${esc(q.a)}</p><p class="pyf muted" style="margin:0">${esc(q.apy)}</p></div>
-   ${r.url||r.box?`<button class="big go" id="ok" style="margin-top:12px">${last?'Gửi cho cô và kết thúc ➜':'Gửi cho cô, sang câu tiếp ➜'}</button>`:`<p style="text-align:center"><button class="back" id="skip">Bỏ qua câu này</button></p>`}</div>${micErr?outBox():''}`;
+   ${r.url||r.box?`<button class="big go" id="ok" style="margin-top:12px">${last?'Xong, xem kết quả ➜':'Xong, sang câu tiếp ➜'}</button>`:`<p style="text-align:center"><button class="back" id="skip">Bỏ qua câu này</button></p>`}</div>${micErr?outBox():''}`;
   wireBack();wireOut();paintBox();
   $('#p1').addEventListener('click',e=>{stopAll();playA(q.id,e.currentTarget)});
   $('#p2').addEventListener('click',e=>{stopAll();playA(q.id+'-cham',e.currentTarget)});
   $('#ma').addEventListener('click',()=>{const a=$('#ans');a.classList.toggle('hide');if(!a.classList.contains('hide'))playA(q.id+'-mau')});
-  const keep=(blob,note)=>{if(r.url)URL.revokeObjectURL(r.url);S.res[q.id]={n:r.n+1,blob,url:URL.createObjectURL(blob)};snap();drawSpeak(note||'Con nghe lại giọng mình. Ưng rồi thì bấm gửi cho cô nhé.')};
+  const keep=(blob,note)=>{if(r.url)URL.revokeObjectURL(r.url);S.res[q.id]={n:r.n+1,blob,url:URL.createObjectURL(blob)};snap();drawSpeak(note||'Con nghe lại giọng mình. Ưng rồi thì bấm nút xanh nhé.')};
   const next=()=>{stopAll();S.i++;S.i<n?drawSpeak():resultSpeak();scrollTo(0,0)};
   $('#skip')?.addEventListener('click',next);
-  $('#ok')?.addEventListener('click',()=>{if(r.blob&&!r.box)S.res[q.id]={...r,box:queue(r.blob,{name:nameNow(),lesson:`${U.t} ${LS.t} ${T.t}`,no:G.qs.indexOf(q)+1,q:q.q,a:q.a})};next()});
+  $('#ok')?.addEventListener('click',()=>{if(r.blob&&!r.box){const id=queue(r.blob,{name:nameNow(),lesson:lessonName(),no:G.qs.indexOf(q)+1,q:q.q,a:q.a});S.res[q.id]={...r,box:id};keepTake(q.id,r.blob,id)}next()});
   $('#file')?.addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>20*1024*1024)return drawSpeak('Đoạn quay dài quá. Con quay lại ngắn hơn 10 giây nhé.');keep(f.type?f:new Blob([f],{type:IOS?'video/quicktime':'audio/mp4'}))});
   const btn=$('#rec');let asking=false;btn.addEventListener('click',async()=>{
     if(tape)return tape.stop();if(asking)return;asking=true;au.pause();$$('audio').forEach(a=>a.pause());askMic();const said=$('#said'),lv=$('#lev');said.textContent='Con bấm Cho phép nếu máy hỏi dùng micro nhé.';
@@ -343,8 +344,8 @@ function resultSpeak(){
   app.innerHTML=`<div class="top">${backBtn()}</div><div class="card rs"><p class="who">${esc(nameNow())}</p><p class="muted">${G.t}<br>${U.t} · ${LS.t} · ${T.t} · ${when(Date.now())}</p>
    <p class="score" style="font-size:30px">Đã thu ${ids.length}/${n} câu</p><p class="saved" id="boxall" role="status" data-ids="${ids.join(' ')}"></p><button class="back hide" id="resend">Gửi lại ngay</button></div>
    <div class="card"><h2>Từng câu của con</h2>${rows.map(({q,r,i})=>`<div class="err"><b>Câu ${i+1}.</b> <span class="zh">${esc(q.q)}</span> ${r.box?`<span data-box="${r.box}"></span>`:'<span class="x">Con chưa thu</span>'}${r.url?`<audio controls src="${r.url}" style="width:100%;margin-top:6px"></audio>`:''}<br><span class="v zh">Câu mẫu: ${esc(q.a)}</span></div>`).join('')}</div>
-   <div class="row"><button class="big" id="again">Làm lại</button><button class="big go" data-home>Bài khác</button></div>`;
-  wireBack();paintBox();$('#again').addEventListener('click',()=>route());$('#resend').addEventListener('click',()=>pump());scrollTo(0,0);
+   <div class="card" id="foot" style="text-align:center"></div><div class="row"><button class="big" id="again">Làm lại</button><button class="big" data-home>Về ${T.t}</button></div>`;
+  wireBack();paintBox();foot();$('#again').addEventListener('click',()=>route());$('#resend').addEventListener('click',()=>pump());scrollTo(0,0);
 }
 
 /* ---------- results: count, save under the child's name, show ---------- */
@@ -360,13 +361,6 @@ const TALLY={
  memory:()=>{const n=G.rounds.reduce((a,r)=>a+r.pairs.length,0),m=Object.entries(S.mixed).sort((a,b)=>b[1]-a[1]).slice(0,5),info=Object.fromEntries(G.rounds.flatMap(r=>r.pairs.map(p=>[p.zh,p])));
    return{st:Math.max(2,5-Math.max(0,S.miss-2)*.25),score:`${n}/${n} cặp, lật nhầm ${S.miss} lần`,sub:'Chỉ tính nhầm khi con đã từng lật trúng thẻ đó rồi.',wrong:m.map(([w])=>`${w} ${info[w].py} (${info[w].vi})`),body:m.map(([w,k])=>`<div class="err"><span class="zh" style="font-size:22px">${esc(w)}</span> <span class="pyf">${esc(info[w].py)}</span> · ${esc(info[w].vi)} · nhầm ${k} lần</div>`).join('')}}
 };
-/* Google Form that collects results. The child's name is never put in the link: the child picks it in the form. */
-const FORM={url:'https://docs.google.com/forms/d/e/1FAIpQLSf80lif-xG5nditGcyhqL1JSLEnOmXL7QjrbPRdfTV3lX5xww/viewform',lesson:'entry.1944163471',score:'entry.1350688219',wrong:'entry.1387042515'};
-function formLink(r,r5,now){
-  let w=r.wrong.join('\n');if(w.length>600)w=w.slice(0,600)+'…';
-  const v=(k,t)=>'&'+k+'='+encodeURIComponent(t);
-  return FORM.url+'?usp=pp_url'+v(FORM.lesson,`${U.t} ${LS.t} ${T.t} · ${G.t}`)+v(FORM.score,`${r.score.endsWith("sao")?"":r5+" sao · "}${r.score} · ${now}`)+v(FORM.wrong,w||'Không có');
-}
 function result(){
   const r=TALLY[G.type]();ses.set('st',null);S=null;r.st=Math.round(r.st*10)/10;
   save(DIR+'/'+G.k,{score:r.score,st:r.st,wrong:r.wrong});
@@ -375,15 +369,47 @@ function result(){
   app.innerHTML=`<div class="top">${backBtn()}</div><div class="card rs"><p class="who">${esc(nameNow())}</p><p class="muted">${G.t}<br>${U.t} · ${LS.t} · ${T.t} · ${now}</p>
    <p class="score" ${r.score.length>15?'style="font-size:24px"':''}>${r.score}</p><div class="stars">${stars5(r5)}</div><p style="font-weight:700;font-size:20px">${msg}</p>${r.sub?`<p class="muted">${r.sub}</p>`:''}<p class="saved" id="sv">Đã lưu kết quả cho ${esc(nameNow())}</p></div>
    <div class="card"><h2>${r.title||'Các câu cần xem lại'}</h2>${r.body||'<p class="v" style="text-align:center">Đúng hết ngay lần đầu. Tuyệt vời!</p>'}</div>
-   <div class="card" style="text-align:center"><p>Con bấm nút để gửi kết quả cho Yunying <span class="zh">老师</span>. Phiếu mở ra đã có sẵn điểm, con chỉ cần chọn tên mình rồi bấm nút gửi ở cuối phiếu (Gửi / Submit / <span class="zh">提交</span>).</p>
-    <a class="big go send" id="send" ${INAPP?'':'target="_blank" rel="noopener"'} href="${esc(formLink(r,r5,now))}">Gửi kết quả cho cô</a>
-    <p class="muted">Nếu phiếu không mở được, con chép kết quả rồi dán vào Zalo gửi cô nhé.</p><button class="back" id="cp">Chép kết quả</button></div>
-   <div class="row"><button class="big" id="again">Làm lại</button><button class="big go" data-home>Bài khác</button></div>`;
-  if(!mem.get('btvn-log')){const e=$('#sv');e.textContent='Máy này không cho lưu điểm. Con nhớ bấm Gửi kết quả cho cô nhé.';e.style.cssText='background:#fdeaee;color:#9b1c31'}
+   <div class="card" id="foot" style="text-align:center"></div><div class="row"><button class="big" id="again">Làm lại</button><button class="big" data-home>Về ${T.t}</button></div>`;
+  if(!mem.get('btvn-log')){const e=$('#sv');e.textContent='Máy này không cho lưu điểm. Con làm hết các bài một lần rồi gửi cô nhé.';e.style.cssText='background:#fdeaee;color:#9b1c31'}
   wireBack();$('#again').addEventListener('click',()=>route());
-  $('#cp').addEventListener('click',async e=>{const b=e.currentTarget,tx=[`${nameNow()} · ${U.t} ${LS.t} ${T.t} · ${G.t}`,`${r.score} · ${r5} sao · ${now}`,...(r.wrong.length?['Cần xem lại:',...r.wrong.map(w=>'- '+w)]:[])].join('\n');
-    try{await navigator.clipboard.writeText(tx);b.textContent='Đã chép, con dán vào Zalo nhé'}catch(_){b.textContent='Chưa chép được, con chụp màn hình nhé'}});
+  foot();
   scrollTo(0,0);
+}
+
+/* ---------- summary of one text: every game, the child's own recordings, and the one button that sends it all to the teacher ---------- */
+const SUM='tong-ket';
+const lessonName=()=>`${U.t} ${LS.t} ${T.t}`;
+/* the latest recording of each question stays on this device so the child can hear it again on the summary */
+const takes=new Map,takeKey=(q,d=DIR)=>`${who}|${d}|${q}`;
+function keepTake(q,blob,boxId){const x={key:takeKey(q),blob,box:boxId};takes.set(x.key,x);kv.run('readwrite',s=>s.put(x),'keep')}
+async function getTake(q){const k=takeKey(q);return takes.get(k)||await kv.run('readonly',s=>s.get(k),'keep')||null}
+function dropTakes(id){for(const k of takes.keys())if(k.startsWith(id+'|'))takes.delete(k);kv.run('readwrite',s=>s.delete(IDBKeyRange.bound(id+'|',id+'|\uffff')),'keep')}
+const sentLog=()=>mem.get('btvn-nop',{});
+function foot(){ // what comes after a game: the next one not done yet, or the summary
+  const f=$('#foot');if(!f)return;const k=G.k;
+  load(DIR).then(D=>{if(!f.isConnected)return;const i=D.games.findIndex(g=>g.k===k),nx=[...D.games.slice(i+1),...D.games.slice(0,i)].find(g=>!tries(DIR+'/'+g.k).length);
+    f.innerHTML=nx?`<a class="big go send" href="#${DIR}-${nx.k}">Bài tiếp theo: ${nx.t} ➜</a><p class="muted">Làm hết các bài, con sẽ có nút gửi kết quả cho cô.</p>`:`<p><b>Con đã làm hết các bài!</b></p><a class="big go send" href="#${DIR}-${SUM}">Xem tổng kết và gửi cho cô ➜</a>`})}
+async function pageSum(D,my){
+  const sp=D.games.find(g=>g.type==='speak'),rec=sp?await Promise.all(sp.qs.map(async q=>({q,x:await getTake(q.id)}))):[];
+  if(my!==turn)return;chrome(headT());
+  const done=D.games.filter(g=>tries(DIR+'/'+g.k).length),left=D.games.filter(g=>!done.includes(g)),got=rec.filter(r=>r.x);
+  const data={lesson:lessonName(),name:nameNow(),done:`${done.length}/${D.games.length}`,rec:sp?`${got.length}/${rec.length}`:'',
+    games:done.map(g=>{const b=best(DIR+'/'+g.k);return{t:g.t,score:b.score,st:b.st,n:tries(DIR+'/'+g.k).length,wrong:b.wrong||[]}})};
+  const sig=JSON.stringify([data,got.map(r=>r.x.box)]);
+  app.innerHTML=`<div class="top">${backBtn()}</div><div class="card rs"><p class="who">${esc(nameNow())}</p><p class="muted">${U.t} · ${LS.t} · ${T.t}</p><p class="score" style="font-size:28px">Đã làm ${data.done} bài</p></div>
+   ${D.games.map(g=>{const b=best(DIR+'/'+g.k),speak=g===sp;return`<div class="card"><h2>${g.t}</h2>${b?(speak?`<p><b>${esc(b.score)}</b>. Con bấm nghe lại giọng của mình nhé.</p>`:`<p>${stars5(b.st)} <b>${esc(b.score)}</b></p>${b.wrong?.length?`<details><summary>Xem ${b.wrong.length} câu cần ôn lại</summary><ul class="zh">${b.wrong.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></details>`:'<p class="v">Đúng hết ngay lần đầu. Tuyệt vời!</p>'}`):`<p class="x">Con chưa làm bài này.</p><a class="big go send" href="#${DIR}-${g.k}">Làm bài này ➜</a>`}
+    ${speak&&b?rec.map(({q,x},i)=>`<div class="err"><span class="zh">${esc(q.q)}</span> ${x?`<span data-box="${x.box}"></span><audio controls preload="metadata" src="${URL.createObjectURL(x.blob)}" style="width:100%;margin-top:6px"></audio>`:'<span class="x">Con chưa thu</span>'}</div>`).join(''):''}</div>`}).join('')}
+   <div class="card" style="text-align:center">${left.length?`<p class="must">Con còn ${left.length} bài chưa làm. Làm hết rồi gửi cô nhé.</p>`:''}<button class="big go" id="sendall" ${done.length?'':'disabled'}>Gửi kết quả cho cô</button><p class="saved" id="sendst" role="status" style="margin-top:12px"></p><button class="back hide" id="cp">Chép kết quả để gửi qua Zalo</button></div>`;
+  wireBack();
+  const paint=()=>{const b=$('#sendall'),e=$('#sendst');if(!b)return;const last=sentLog()[who]?.[DIR],same=last?.sig===sig,st=same?boxState(last.id):'';
+    const wt=got.filter(r=>/wait|sending|retry/.test(boxState(r.x.box))).length;
+    b.disabled=!done.length||same&&st!=='bad';b.textContent=same&&st==='ok'?'Đã gửi cho cô ✓':same&&st!=='bad'?'Đang gửi…':last?'Gửi lại kết quả mới cho cô':'Gửi kết quả cho cô';
+    e.textContent=st==='ok'?(wt?`Cô đã nhận điểm. Còn ${wt} bản thu đang gửi, con đợi một chút nhé.`:`Cô đã nhận kết quả của con lúc ${when(last.t)}. Con làm tốt lắm!`):/wait|sending/.test(st)?'Đang gửi, con đợi một chút nhé.':st==='retry'?'Mạng yếu, web sẽ tự gửi lại. Con giữ trang này mở nhé.':st==='bad'?'Chưa gửi được. Con bấm gửi lại nhé.':'';
+    e.classList.toggle('hide',!e.textContent);$('#cp').classList.toggle('hide',!/retry|bad/.test(st))};
+  onBox=paint;paintBox();
+  $('#sendall').addEventListener('click',()=>{const id=queue(null,{kind:'ket-qua',...data}),l=sentLog();(l[who]??={})[DIR]={id,sig,t:Date.now()};mem.set('btvn-nop',l);paint()});
+  $('#cp').addEventListener('click',async e=>{const b=e.currentTarget,tx=[`${data.name} · ${data.lesson}`,...data.games.map(g=>`${g.t}: ${g.score}${g.st===null?'':` (${g.st} sao)`}`)].join('\n');
+    try{await navigator.clipboard.writeText(tx);b.textContent='Đã chép, con dán vào Zalo nhé'}catch(_){b.textContent='Chưa chép được, con chụp màn hình nhé'}});
 }
 
 /* ---------- routing, and state across the microphone reload ---------- */
@@ -392,7 +418,7 @@ const DRAW={pick:drawPick,pinyin:drawPinyin,memory:drawMemory,tickets:drawTicket
 function snap(){if(S)ses.set('st',{S:{...S,res:S.res&&Object.fromEntries(Object.entries(S.res).map(([k,v])=>[k,{n:v.n,box:v.box}]))},h:location.hash,who})}
 let turn=0;
 async function route(back){
-  const my=++turn;stopAll();S=null;
+  const my=++turn;stopAll();S=null;onBox=null;
   try{CAT??=await json('catalog.json')}catch(e){return fail()}
   if(my!==turn)return;
   if(!who)return login();
@@ -402,7 +428,7 @@ async function route(back){
   if(!U)pageHome();else if(!LS)pageUnit();else if(!T)pageLesson();
   else{DIR=[U.id,LS.id,T.id].join('-');let D;try{D=await load(DIR)}catch(e){return fail()}if(my!==turn)return;
     G=D.games.find(g=>g.k===p.g);
-    if(!G)pageText(D);
+    if(p.g===SUM)await pageSum(D,my);else if(!G)pageText(D);
     else{const sv=back===true&&ses.get('st');
       if(sv&&sv.h===h&&sv.who===who){S=sv.S;chrome(headT());G.type==='speak'?drawSpeak():DRAW[G.type]()}
       else{ses.set('st',null);START[G.type]();chrome(headT())}}
