@@ -127,15 +127,17 @@ const live=s=>S===s;
 
 /* ---------- pick: listen to a sentence, two tries ---------- */
 function startPick(){S={k:G.k,i:0,qs:shuffle(G.qs).map(q=>({...q,order:shuffle([0,1,2,3])})),tries:[]};drawPick()}
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 function drawPick(){
   const q=S.qs[S.i],n=S.qs.length,t=S.tries[S.i]||[],done=t.includes(q.ans)||t.length>=2;
   app.innerHTML=head(S.i,n)+`
    <div class="play"><button id="p1">▶ Nghe câu</button><button class="slow" id="p2">▶ Nghe chậm</button></div>
-   <p class="qz zh">${esc(q.qz)}</p><p class="qv">(${esc(q.qv)})</p>${rule('Con có tối đa 2 lượt chọn cho mỗi câu.')}
+   <p class="qz zh">${esc(q.qz)}<button class="spk" id="pq" aria-label="Nghe câu hỏi">${SPK}</button></p><p class="qv">(${esc(q.qv)})</p>${rule('Con có tối đa 2 lượt chọn cho mỗi câu.')}
    <div class="opts">${q.order.map((j,pos)=>{const o=q.opts[j],cls=t.includes(j)?(j===q.ans?'right':'wrong'):done?(j===q.ans?'right':'dim'):'';
      return`<button class="opt ${cls}" data-j="${j}" ${done||t.includes(j)?'disabled':''}>${q.type==='img'?`<span class="L">${L[pos]}</span><img src="img/${o.img}.jpg" alt="Đáp án ${L[pos]}: ${esc(o.vi)}">`:`<span>${L[pos]}. ${esc(o.vi)}</span>`}</button>`}).join('')}</div>
    <p class="fb" id="fb"></p><div id="lines">${t.map(j=>line(q,j)).join('')}${done&&!t.includes(q.ans)?line(q,q.ans,true):''}</div>${done?more(q):''}${nextBtn(S.i,n,done)}</div>`;
   wireBack();wireLines();
+  $('#pq').addEventListener('click',e=>playA(q.id+'-q',e.currentTarget));
   $('#p1').addEventListener('click',e=>playA(q.id+'-'+q.ans,e.currentTarget));
   $('#p2').addEventListener('click',e=>playA(q.id+'-'+q.ans+'-cham',e.currentTarget));
   $$('.opt').forEach(b=>b.addEventListener('click',()=>pickOne(+b.dataset.j)));
@@ -268,24 +270,46 @@ function drawWords(){
 }
 
 /* ---------- build: put two parts together to make the character ---------- */
-function startBuild(){S={k:G.k,i:0,put:[],qs:shuffle(G.qs).map(q=>({...q,pool:shuffle([...q.parts,...q.extra])})),tries:[]};drawBuild()}
+/* The frame is drawn in a 100 x 100 square after the character's real structure. Each of the two places has
+   an outline (d) and the box its part is fitted into (b: x, y, width, height). First place = left, top or outside. */
+const FRAME={
+ lr:[{d:'M4 4H45V96H4Z',b:[8,10,33,80]},{d:'M50 4H96V96H50Z',b:[54,10,38,80]}],
+ tb:[{d:'M4 4H96V46H4Z',b:[16,8,68,34]},{d:'M4 51H96V96H4Z',b:[16,55,68,37]}],
+ s3:[{d:'M4 4H96V96H78V26H22V96H4Z',b:[8,8,84,84]},{d:'M27 31H73V96H27Z',b:[32,42,36,40]}],
+ tl:[{d:'M4 4H96V30H30V96H4Z',b:[8,7,84,85]},{d:'M35 35H96V96H35Z',b:[40,40,50,51]}],
+ bl:[{d:'M4 4H52V70H96V96H4Z',b:[7,8,46,84]},{d:'M57 4H96V65H57Z',b:[60,12,32,46]}]};
+const pen=document.createElement('canvas').getContext('2d'),HAN='"LXGW WenKai GB Screen","LXGW WenKai Screen","PingFang SC","Microsoft YaHei",sans-serif';
+function glyph(c,[x,y,w,h]){ // scale the ink of a part to its box, but never squash it beyond recognition
+  pen.font='100px '+HAN;const m=pen.measureText(c),l=-m.actualBoundingBoxLeft,t=-m.actualBoundingBoxAscent,W=m.actualBoundingBoxRight-l||100,H=m.actualBoundingBoxDescent-t||100;
+  let a=w/W,b=h/H;a=Math.min(a,b*(w>h*1.3?1.7:1.15));b=Math.min(b,a*1.7);
+  return`<text class="gl" font-size="100" transform="translate(${x+(w-W*a)/2-l*a} ${y+(h-H*b)/2-t*b}) scale(${a} ${b})">${c}</text>`}
+document.fonts?.addEventListener?.('loadingdone',()=>{if(S&&G?.type==='build'&&$('.frame'))$$('.frame .gl').forEach(g=>{g.outerHTML=glyph(g.textContent,FRAME[S.qs[S.i].lay][g.closest('[data-slot]').dataset.slot].b)})});
+function startBuild(){S={k:G.k,i:0,put:[null,null],sel:0,qs:shuffle(G.qs).map(q=>({...q,pool:shuffle([...q.parts,...q.extra])})),tries:[]};drawBuild()}
 const madeOf=(q,x)=>[...x].sort().join()===[...q.parts].sort().join();
-function drawBuild(){
-  const q=S.qs[S.i],n=S.qs.length,t=S.tries[S.i]||[],ok=t.some(x=>madeOf(q,x)),done=ok||t.length>=2,s=S,i=S.i,bad=t.length&&!done&&!S.put.length;
-  app.innerHTML=head(i,n)+`<p class="muted" style="text-align:center;margin:8px 0 0">Ghép 2 mảnh thành chữ còn thiếu</p>
-   <p class="hz zh" style="margin:4px 0">${esc(done?q.word:q.word.replaceAll(q.zh,'□'))}</p><p class="qv"><span class="pyf">${esc(q.wpy)}</span> · ${esc(q.vi)}</p>
-   <div class="play"><button id="p1">▶ Nghe từ</button></div>${rule('Con có tối đa 2 lượt ghép cho mỗi chữ.')}
-   ${done?`<div class="made zh ${ok?'ok':'no'}">${q.zh}</div>`:`<div class="made parts ${q.lay}">${[0,1].map(x=>S.put[x]?`<button data-out="${x}" class="zh">${S.put[x]}</button>`:'<i></i>').join('')}</div>`}
-   ${done?'':`<div class="parts-pool">${q.pool.map(p=>`<button class="pt" data-in="${p}" ${S.put.includes(p)?'disabled':''}><span class="zh">${p}</span><small>${esc(G.names[p])}</small></button>`).join('')}</div>`}
-   <p class="fb" id="fb"></p>${done?`<div class="said ${ok?'ok':'no'}"><button data-pl="${q.a}" aria-label="Nghe lại">▶</button><div class="tx"><span class="zh">${q.parts.join(' + ')} = ${q.zh}</span><small>${esc(q.note)}</small></div></div>`:''}${nextBtn(i,n,done)}</div>`;
-  wireBack();wireLines();if(done)fbText(ok,t.length);else if(bad){const f=$('#fb');f.className='fb no';f.textContent=`${t[0].join(' + ')} chưa đúng. Con ghép lại 1 lần nữa nhé!`}
+const partLine=p=>{const n=G.names[p];return`<p class="mean"><b class="zh">${p}</b><span><b>${esc(n.hv)}</b>: ${esc(n.m)}.</span></p>`};
+function drawBuild(hint=''){
+  const q=S.qs[S.i],n=S.qs.length,t=S.tries[S.i]||[],ok=t.some(x=>madeOf(q,x)),done=ok||t.length>=2,s=S,i=S.i,bad=t.length&&!done&&!S.put.some(Boolean);
+  const slot=x=>`<g data-slot="${x}" role="button" tabindex="0" aria-label="Ô ${x+1}${S.put[x]?': '+S.put[x]:''}" class="${S.put[x]?'full':''} ${S.sel===x&&!S.put[x]?'sel':''}"><path d="${FRAME[q.lay][x].d}"/>${S.put[x]?glyph(S.put[x],FRAME[q.lay][x].b):''}</g>`;
+  app.innerHTML=head(i,n)+`<p class="muted" style="text-align:center;margin:8px 0 0">Đặt 2 mảnh vào đúng chỗ trong khung</p>
+   <p class="hz zh" style="margin:4px 0">${esc(done?q.word:q.word.replaceAll(q.zh,'□'))}</p><p class="qv" style="text-align:center"><span class="pyf">${esc(q.wpy)}</span> · ${esc(q.vi)}</p>
+   <div class="play"><button id="p1">▶ Nghe từ</button></div>${rule('Tối đa 2 lượt. Bấm ô, rồi bấm mảnh.')}
+   ${done?`<div class="made zh ${ok?'ok':'no'}">${q.zh}</div>`:`<svg class="frame" viewBox="0 0 100 100">${slot(0)}${slot(1)}</svg>`}
+   <p class="lay">Kết cấu: ${esc(G.lay[q.lay])}</p>
+   ${done?'':`<div class="parts-pool">${q.pool.map(p=>`<button class="pt" data-in="${p}" ${S.put.includes(p)?'disabled':''}><span class="zh">${p}</span><small><b>${esc(G.names[p].hv)}</b><br>${esc(G.names[p].s)}</small></button>`).join('')}</div>`}
+   <p class="fb" id="fb"></p>${done?`<div class="said ${ok?'ok':'no'}"><button data-pl="${q.a}" aria-label="Nghe lại">▶</button><div class="tx"><span class="zh">${q.parts.join(' + ')} = ${q.zh}</span>${q.parts.map(partLine).join('')}<p class="tip">${esc(q.note)}</p></div></div>`:''}${nextBtn(i,n,done)}</div>`;
+  wireBack();wireLines();const say=x=>{const f=$('#fb');f.className='fb no';f.textContent=x};
+  if(done)fbText(ok,t.length);else if(hint)say(hint);else if(bad)say(`${t[0].join(' + ')} chưa đúng. Con ghép lại 1 lần nữa nhé!`);
   $('#p1').addEventListener('click',e=>playA(q.a,e.currentTarget));
-  $$('[data-out]').forEach(b=>b.addEventListener('click',()=>{S.put.splice(+b.dataset.out,1);snap();drawBuild()}));
-  $$('[data-in]').forEach(b=>b.addEventListener('click',async()=>{if(S.put.length>1)return;S.put.push(b.dataset.in);snap();drawBuild();if(S.put.length<2)return;
-    await wait(550);if(!live(s)||S.i!==i||S.put.length<2)return; // a moment to see the two parts, or take one back
-    const t=S.tries[i]??=[],x=S.put,good=madeOf(q,x);t.push(x);S.put=[];snap();drawBuild();await sfx(good);
+  $$('[data-slot]').forEach(g=>{const f=()=>{const x=+g.dataset.slot;S.put[x]=null;S.sel=x;snap();drawBuild()};g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
+  $$('[data-in]').forEach(b=>b.addEventListener('click',async()=>{
+    if(S.put.every(Boolean))return;if(S.put[S.sel])S.sel=1-S.sel;
+    S.put[S.sel]=b.dataset.in;S.sel=1-S.sel;snap();drawBuild();if(!S.put.every(Boolean))return;
+    const x=S.put;await wait(650);if(!live(s)||S.i!==i||S.put!==x||!x.every(Boolean))return; // a moment to see the two parts, or take one back
+    const good=madeOf(q,x);S.put=[null,null];S.sel=0;
+    if(good&&x[0]!==q.parts[0]){snap();return drawBuild('Đúng 2 mảnh rồi nhưng chưa đúng chỗ. Con đổi chỗ 2 mảnh nhé! (Không mất lượt.)')}
+    const t=S.tries[i]??=[];t.push(x);snap();drawBuild();await sfx(good);
     if((good||t.length>=2)&&live(s)&&S.i===i){playA(q.a);$('#nx')?.scrollIntoView({behavior:'smooth',block:'nearest'})}}));
-  wireNext(n,()=>{S.put=[];drawBuild()});
+  wireNext(n,()=>{S.put=[null,null];S.sel=0;drawBuild()});
 }
 
 /* ---------- speak: hear a question, record the answer, the teacher listens and marks later ----------
@@ -464,7 +488,7 @@ async function pageSum(D,my){
 /* ---------- routing, and state across the microphone reload ---------- */
 const START={pick:startPick,pinyin:startPinyin,memory:startMemory,tickets:startTickets,order:startOrder,words:startWords,build:startBuild,speak:startSpeak};
 const DRAW={pick:drawPick,pinyin:drawPinyin,memory:drawMemory,tickets:drawTickets,order:drawOrder,words:drawWords,build:drawBuild,speak:drawSpeak};
-function snap(){if(S)ses.set('st',{S:{...S,res:S.res&&Object.fromEntries(Object.entries(S.res).map(([k,v])=>[k,{n:v.n,box:v.box}]))},h:location.hash,who})}
+function snap(){if(S)ses.set('st',{S:{...S,res:S.res&&Object.fromEntries(Object.entries(S.res).map(([k,v])=>[k,{n:v.n,box:v.box}]))},h:location.hash,who,v:VER})}
 let turn=0;
 async function route(back){
   const my=++turn;stopAll();S=null;onBox=null;
@@ -479,7 +503,7 @@ async function route(back){
     G=D.games.find(g=>g.k===p.g);
     if(p.g===SUM)await pageSum(D,my);else if(!G)pageText(D);
     else{const sv=back===true&&ses.get('st');
-      if(sv&&sv.h===h&&sv.who===who){S=sv.S;chrome(headT());G.type==='speak'?drawSpeak():DRAW[G.type]()}
+      if(sv&&sv.h===h&&sv.who===who&&sv.v===VER){S=sv.S;chrome(headT());G.type==='speak'?drawSpeak():DRAW[G.type]()}
       else{ses.set('st',null);START[G.type]();chrome(headT())}}
   }
   scrollTo(0,0);

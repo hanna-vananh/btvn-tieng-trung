@@ -344,25 +344,25 @@
     },
     {
      "id": "n11",
-     "qz": "弟弟几点放学？",
-     "qv": "Em trai tan học lúc mấy giờ?",
+     "qz": "哥哥几点放学？",
+     "qv": "Anh trai tan học lúc mấy giờ?",
      "type": "txt",
      "ans": 0,
      "opts": [
       {
-       "zh": "我弟弟四点放学。",
+       "zh": "我哥哥四点放学。",
        "vi": "4 giờ"
       },
       {
-       "zh": "我弟弟五点放学。",
+       "zh": "我哥哥五点放学。",
        "vi": "5 giờ"
       },
       {
-       "zh": "我弟弟十点放学。",
-       "vi": "10 giờ"
+       "zh": "我哥哥六点放学。",
+       "vi": "6 giờ"
       },
       {
-       "zh": "我弟弟四点半放学。",
+       "zh": "我哥哥四点半放学。",
        "vi": "4 giờ rưỡi"
       }
      ],
@@ -370,28 +370,28 @@
     },
     {
      "id": "n12",
-     "qz": "弟弟怎么上学？",
-     "qv": "Em trai đi học bằng gì?",
+     "qz": "妹妹怎么上学？",
+     "qv": "Em gái đi học bằng gì?",
      "type": "img",
      "ans": 2,
      "opts": [
       {
-       "zh": "我弟弟坐出租车上学。",
+       "zh": "我妹妹坐出租车上学。",
        "vi": "taxi",
        "img": "chu-zu-che"
       },
       {
-       "zh": "我弟弟坐公共汽车上学。",
+       "zh": "我妹妹坐公共汽车上学。",
        "vi": "xe buýt công cộng",
        "img": "gong-jiao"
       },
       {
-       "zh": "我弟弟走路上学。",
+       "zh": "我妹妹走路上学。",
        "vi": "đi bộ",
        "img": "me-di-bo"
       },
       {
-       "zh": "我弟弟坐校车上学。",
+       "zh": "我妹妹坐校车上学。",
        "vi": "xe buýt trường",
        "img": "be-xe-buyt"
       }
@@ -408,62 +408,73 @@
    "n": "拼",
    "a": [
     {
-     "id": "g2-1",
-     "zh": "星期",
-     "py": "xīngqī",
+     "id": "p1",
+     "zh": "开车",
+     "py": "kāichē",
      "opts": [
-      "xīngqī",
-      "xīnqī",
-      "xíngqī",
-      "xīngjī"
+      "kāichē",
+      "kǎichē",
+      "gāichē",
+      "kāicē"
      ]
     },
     {
-     "id": "g2-2",
-     "zh": "生日",
-     "py": "shēngrì",
+     "id": "p2",
+     "zh": "走路",
+     "py": "zǒulù",
      "opts": [
-      "shēnrì",
-      "shēngrì",
-      "sēngrì",
-      "shāngrì"
+      "zhǒulù",
+      "zǒulù",
+      "zǒulú",
+      "zuǒlù"
      ]
     },
     {
-     "id": "g2-3",
-     "zh": "明天",
-     "py": "míngtiān",
+     "id": "p3",
+     "zh": "校车",
+     "py": "xiàochē",
      "opts": [
-      "míntiān",
-      "mǐngtiān",
-      "míngtiān",
-      "méngtiān"
+      "xiǎochē",
+      "jiàochē",
+      "xiàochē",
+      "xiàocē"
      ]
     },
     {
-     "id": "g2-4",
-     "zh": "工作",
-     "py": "gōngzuò",
+     "id": "p4",
+     "zh": "每天",
+     "py": "měitiān",
      "opts": [
-      "gōngzuò",
-      "gōngzhuò",
-      "kōngzuò",
-      "gēngzuò"
+      "měitiān",
+      "mèitiān",
+      "měitān",
+      "méitiān"
      ]
     },
     {
-     "id": "g2-5",
-     "zh": "中国",
-     "py": "Zhōngguó",
+     "id": "p5",
+     "zh": "火车",
+     "py": "huǒchē",
      "opts": [
-      "Zhōngguò",
-      "Zōngguó",
-      "Zhōngguó",
-      "Zhēngguó"
+      "huòchē",
+      "huǒchē",
+      "hǒuchē",
+      "huǒcē"
      ]
     },
     {
-     "id": "g2-6",
+     "id": "p6",
+     "zh": "电车",
+     "py": "diànchē",
+     "opts": [
+      "diǎnchē",
+      "tiànchē",
+      "dànchē",
+      "diànchē"
+     ]
+    },
+    {
+     "id": "p7",
      "zh": "朋友",
      "py": "péngyou",
      "opts": [
@@ -474,42 +485,20 @@
      ]
     },
     {
-     "id": "g2-7",
-     "zh": "上午",
-     "py": "shàngwǔ",
+     "id": "p8",
+     "zh": "明天",
+     "py": "míngtiān",
      "opts": [
-      "shànwǔ",
-      "sàngwǔ",
-      "shàngwū",
-      "shàngwǔ"
-     ]
-    },
-    {
-     "id": "g2-8",
-     "zh": "中午",
-     "py": "zhōngwǔ",
-     "opts": [
-      "zōngwǔ",
-      "zhōngwú",
-      "zhōngwǔ",
-      "zhēngwǔ"
+      "míntiān",
+      "mǐngtiān",
+      "míngtiān",
+      "méngtiān"
      ]
     }
    ],
    "b": [
     {
-     "id": "g2-9",
-     "zh": "开车",
-     "opts": [
-      "kāichē",
-      "kǎichē",
-      "kāizhē",
-      "gāichē"
-     ],
-     "ans": 0
-    },
-    {
-     "id": "g2-10",
+     "id": "p9",
      "zh": "上班",
      "opts": [
       "shàngbāng",
@@ -520,40 +509,7 @@
      "ans": 1
     },
     {
-     "id": "g2-11",
-     "zh": "走路",
-     "opts": [
-      "zhǒulù",
-      "zǒulú",
-      "zǒulù",
-      "zǒunù"
-     ],
-     "ans": 2
-    },
-    {
-     "id": "g2-12",
-     "zh": "每天",
-     "opts": [
-      "měitiān",
-      "mèitiān",
-      "měitān",
-      "méitiān"
-     ],
-     "ans": 0
-    },
-    {
-     "id": "g2-13",
-     "zh": "校车",
-     "opts": [
-      "xiǎochē",
-      "xiàochē",
-      "jiàochē",
-      "xiàocē"
-     ],
-     "ans": 1
-    },
-    {
-     "id": "g2-14",
+     "id": "p10",
      "zh": "上学",
      "opts": [
       "shàngxié",
@@ -562,6 +518,50 @@
       "sàngxué"
      ],
      "ans": 2
+    },
+    {
+     "id": "p11",
+     "zh": "坐车",
+     "opts": [
+      "zuòchē",
+      "zhuòchē",
+      "zòuchē",
+      "zuǒchē"
+     ],
+     "ans": 0
+    },
+    {
+     "id": "p12",
+     "zh": "飞机",
+     "opts": [
+      "fēijì",
+      "huījī",
+      "fēijī",
+      "fēizhī"
+     ],
+     "ans": 2
+    },
+    {
+     "id": "p13",
+     "zh": "出租车",
+     "opts": [
+      "chūzhūchē",
+      "chūzūchē",
+      "cūzūchē",
+      "chūzǔchē"
+     ],
+     "ans": 1
+    },
+    {
+     "id": "p14",
+     "zh": "工作",
+     "opts": [
+      "gōngzuò",
+      "gōngzhuò",
+      "kōngzuò",
+      "gēngzuò"
+     ],
+     "ans": 0
     }
    ]
   },
@@ -569,26 +569,92 @@
    "k": "ghep-chu",
    "type": "build",
    "t": "Ghép bộ thủ tạo chữ",
-   "d": "Chọn 2 mảnh ghép để tạo thành chữ Hán đúng. Mỗi chữ có 2 lượt.",
+   "d": "Đặt 2 mảnh vào đúng chỗ trong khung để tạo thành chữ Hán. Mỗi chữ có 2 lượt.",
    "c": "var(--pink)",
    "n": "字",
+   "lay": {
+    "lr": "trái - phải",
+    "tb": "trên - dưới",
+    "s3": "bao vây ba phía",
+    "tl": "bán bao vây, ôm phía trên và bên trái",
+    "bl": "bán bao vây, ôm bên trái và phía dưới"
+   },
    "names": {
-    "女": "con gái",
-    "马": "con ngựa",
-    "父": "cha",
-    "巴": "ba",
-    "木": "cây",
-    "交": "giao",
-    "足": "chân",
-    "各": "các",
-    "从": "2 người",
-    "土": "đất",
-    "方": "vuông",
-    "攵": "bộ phộc",
-    "又": "lại",
-    "欠": "thiếu",
-    "门": "cửa",
-    "口": "miệng"
+    "女": {
+     "hv": "nữ",
+     "s": "con gái",
+     "m": "con gái, phụ nữ"
+    },
+    "马": {
+     "hv": "mã",
+     "s": "con ngựa",
+     "m": "con ngựa, đọc là mǎ"
+    },
+    "父": {
+     "hv": "phụ",
+     "s": "cha",
+     "m": "người cha"
+    },
+    "巴": {
+     "hv": "ba",
+     "s": "mong, bám",
+     "m": "bám vào, mong chờ, đọc là bā"
+    },
+    "木": {
+     "hv": "mộc",
+     "s": "cây, gỗ",
+     "m": "cái cây, gỗ"
+    },
+    "交": {
+     "hv": "giao",
+     "s": "gặp nhau",
+     "m": "giao nhau, gặp nhau, đọc là jiāo"
+    },
+    "足": {
+     "hv": "túc",
+     "s": "bàn chân",
+     "m": "bàn chân. Khi đứng bên trái, chữ này viết hẹp lại"
+    },
+    "各": {
+     "hv": "các",
+     "s": "mỗi, từng",
+     "m": "mỗi, từng (mỗi người, mỗi nơi)"
+    },
+    "几": {
+     "hv": "kỷ",
+     "s": "bàn nhỏ",
+     "m": "cái bàn nhỏ, cũng có nghĩa là mấy, đọc là jī"
+    },
+    "方": {
+     "hv": "phương",
+     "s": "hướng, vuông",
+     "m": "phương hướng, hình vuông, đọc là fāng"
+    },
+    "攵": {
+     "hv": "phộc",
+     "s": "tay cầm que",
+     "m": "bàn tay cầm que, chỉ việc làm bằng tay"
+    },
+    "又": {
+     "hv": "hựu",
+     "s": "lại, tay",
+     "m": "lại, thêm lần nữa. Hình chữ cổ vẽ một bàn tay"
+    },
+    "欠": {
+     "hv": "khiếm",
+     "s": "há miệng",
+     "m": "thiếu. Hình chữ cổ vẽ một người đang há miệng"
+    },
+    "门": {
+     "hv": "môn",
+     "s": "cửa",
+     "m": "cái cửa, đọc là mén"
+    },
+    "口": {
+     "hv": "khẩu",
+     "s": "miệng",
+     "m": "cái miệng"
+    }
    },
    "qs": [
     {
@@ -603,9 +669,9 @@
      ],
      "extra": [
       "木",
-      "土"
+      "口"
      ],
-     "note": "女 (con gái) cho biết nghĩa, 马 (mǎ) cho biết cách đọc.",
+     "note": "Mẹ là phụ nữ nên có 女. Chữ 马 (mǎ) cho biết cách đọc mā.",
      "a": "c1"
     },
     {
@@ -622,7 +688,7 @@
       "女",
       "口"
      ],
-     "note": "父 (cha) cho biết nghĩa, 巴 (bā) cho biết cách đọc.",
+     "note": "Bố là người cha nên có 父. Chữ 巴 (bā) cho biết cách đọc bà.",
      "a": "c2"
     },
     {
@@ -636,10 +702,10 @@
       "交"
      ],
      "extra": [
-      "女",
-      "足"
+      "足",
+      "方"
      ],
-     "note": "木 là cây: ngày xưa trường học làm bằng gỗ. 交 (jiāo) gợi cách đọc.",
+     "note": "Mẹo nhớ: trường học có bàn ghế gỗ (木), là nơi các bạn gặp nhau (交).",
      "a": "c3"
     },
     {
@@ -656,24 +722,24 @@
       "木",
       "口"
      ],
-     "note": "足 là chân: đường là nơi bàn chân bước đi. Đứng bên trái, 足 viết hẹp lại.",
+     "note": "Mẹo nhớ: mỗi (各) người đặt chân (足) bước đi thì thành con đường.",
      "a": "c4"
     },
     {
-     "zh": "坐",
-     "word": "坐车",
-     "wpy": "zuò chē",
-     "vi": "đi xe (ngồi trên xe)",
-     "lay": "tb",
+     "zh": "机",
+     "word": "飞机",
+     "wpy": "fēijī",
+     "vi": "máy bay",
+     "lay": "lr",
      "parts": [
-      "从",
-      "土"
+      "木",
+      "几"
      ],
      "extra": [
-      "父",
-      "马"
+      "又",
+      "门"
      ],
-     "note": "从 là 2 người, 土 là đất: 2 người ngồi trên mặt đất.",
+     "note": "Máy móc ngày xưa làm bằng gỗ (木). Chữ 几 (jī) cho biết cách đọc.",
      "a": "c5"
     },
     {
@@ -690,7 +756,7 @@
       "欠",
       "交"
      ],
-     "note": "方 (fāng) cho biết cách đọc. 攵 là bộ phộc trong bài 4 trang 89.",
+     "note": "Tay (攵) thả ra là 放. Chữ 方 (fāng) cho biết cách đọc. 放学 là được thả ra khỏi giờ học.",
      "a": "c6"
     },
     {
@@ -707,7 +773,7 @@
       "攵",
       "女"
      ],
-     "note": "又 đứng bên trái. 欠 là bộ khiếm trong bài 4 trang 89.",
+     "note": "Mẹo nhớ: vui thích thì há miệng (欠) cười, cười rồi lại (又) cười.",
      "a": "c7"
     },
     {
@@ -715,16 +781,16 @@
      "word": "问",
      "wpy": "wèn",
      "vi": "hỏi",
-     "lay": "tb",
+     "lay": "s3",
      "parts": [
       "门",
       "口"
      ],
      "extra": [
-      "土",
+      "木",
       "方"
      ],
-     "note": "口 (miệng) đặt trong 门 (cửa): đứng ở cửa mở miệng hỏi.",
+     "note": "Đứng ở cửa (门) mở miệng (口) để hỏi. Chữ 门 (mén) gợi cách đọc wèn.",
      "a": "c8"
     }
    ]

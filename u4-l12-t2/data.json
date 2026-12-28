@@ -393,26 +393,102 @@
    "k": "ghep-chu",
    "type": "build",
    "t": "Ghép bộ thủ tạo chữ",
-   "d": "Chọn 2 mảnh ghép để tạo thành chữ Hán đúng. Mỗi chữ có 2 lượt.",
+   "d": "Đặt 2 mảnh vào đúng chỗ trong khung để tạo thành chữ Hán. Mỗi chữ có 2 lượt.",
    "c": "var(--pink)",
    "n": "字",
+   "lay": {
+    "lr": "trái - phải",
+    "tb": "trên - dưới",
+    "s3": "bao vây ba phía",
+    "tl": "bán bao vây, ôm phía trên và bên trái",
+    "bl": "bán bao vây, ôm bên trái và phía dưới"
+   },
    "names": {
-    "土": "đất",
-    "口": "miệng",
-    "乍": "sạ",
-    "心": "tim",
-    "禾": "cây lúa",
-    "且": "thả",
-    "氵": "nước",
-    "气": "hơi",
-    "也": "cũng",
-    "钅": "kim loại",
-    "失": "mất",
-    "八": "số 8",
-    "厶": "riêng",
-    "亻": "người",
-    "尔": "bạn",
-    "尼": "ni"
+    "木": {
+     "hv": "mộc",
+     "s": "cây, gỗ",
+     "m": "cái cây, gỗ"
+    },
+    "口": {
+     "hv": "khẩu",
+     "s": "miệng",
+     "m": "cái miệng"
+    },
+    "乍": {
+     "hv": "sạ",
+     "s": "bỗng nhiên",
+     "m": "bỗng nhiên, đọc là zhà"
+    },
+    "心": {
+     "hv": "tâm",
+     "s": "trái tim",
+     "m": "trái tim, chỉ suy nghĩ và cảm xúc"
+    },
+    "八": {
+     "hv": "bát",
+     "s": "số 8, chia ra",
+     "m": "số 8. Hình chữ cổ vẽ hai nét tách ra hai bên, nghĩa là chia ra"
+    },
+    "厶": {
+     "hv": "tư",
+     "s": "riêng tư",
+     "m": "của riêng mình"
+    },
+    "禾": {
+     "hv": "hòa",
+     "s": "cây lúa",
+     "m": "cây lúa"
+    },
+    "且": {
+     "hv": "thả",
+     "s": "hơn nữa",
+     "m": "hơn nữa, vả lại"
+    },
+    "氵": {
+     "hv": "thủy",
+     "s": "nước",
+     "m": "nước. Đây là chữ 水 khi đứng bên trái"
+    },
+    "气": {
+     "hv": "khí",
+     "s": "hơi, khí",
+     "m": "hơi, không khí, đọc là qì"
+    },
+    "土": {
+     "hv": "thổ",
+     "s": "đất",
+     "m": "đất"
+    },
+    "也": {
+     "hv": "dã",
+     "s": "cũng",
+     "m": "cũng"
+    },
+    "钅": {
+     "hv": "kim",
+     "s": "kim loại",
+     "m": "kim loại. Đây là chữ 金 khi đứng bên trái"
+    },
+    "失": {
+     "hv": "thất",
+     "s": "đánh mất",
+     "m": "mất, đánh mất"
+    },
+    "走": {
+     "hv": "tẩu",
+     "s": "đi",
+     "m": "đi, bước đi"
+    },
+    "己": {
+     "hv": "kỷ",
+     "s": "bản thân",
+     "m": "bản thân mình, đọc là jǐ"
+    },
+    "广": {
+     "hv": "nghiễm",
+     "s": "mái nhà",
+     "m": "rộng. Hình chữ cổ vẽ một mái nhà"
+    }
    },
    "qs": [
     {
@@ -429,25 +505,8 @@
       "口",
       "土"
      ],
-     "note": "乍 (zhà) gợi cách đọc, 心 là tim: trong lòng tự hỏi thế nào nhỉ?",
+     "note": "Trong lòng (心) bỗng nhiên (乍) tự hỏi: làm thế nào nhỉ? Chữ 乍 (zhà) gợi cách đọc zěn.",
      "a": "c1"
-    },
-    {
-     "zh": "租",
-     "word": "出租车",
-     "wpy": "chūzūchē",
-     "vi": "taxi",
-     "lay": "lr",
-     "parts": [
-      "禾",
-      "且"
-     ],
-     "extra": [
-      "钅",
-      "也"
-     ],
-     "note": "禾 là cây lúa: ngày xưa thuê ruộng trả bằng lúa.",
-     "a": "c2"
     },
     {
      "zh": "公",
@@ -463,7 +522,24 @@
       "口",
       "心"
      ],
-     "note": "八 ở trên, 厶 ở dưới: chia của riêng thành của chung.",
+     "note": "Chia (八) cái riêng (厶) ra cho mọi người thì thành của chung.",
+     "a": "c2"
+    },
+    {
+     "zh": "租",
+     "word": "出租车",
+     "wpy": "chūzūchē",
+     "vi": "taxi",
+     "lay": "lr",
+     "parts": [
+      "禾",
+      "且"
+     ],
+     "extra": [
+      "钅",
+      "也"
+     ],
+     "note": "租 là thuê: ngày xưa thuê ruộng trả bằng lúa (禾). Chữ 且 ở đây gợi cách đọc, giống trong chữ 姐.",
      "a": "c3"
     },
     {
@@ -480,7 +556,7 @@
       "钅",
       "土"
      ],
-     "note": "氵 là nước, 气 (qì) là hơi và cho biết cách đọc: hơi nước.",
+     "note": "Nước (氵) bốc thành hơi (气) là hơi nước. Chữ 气 (qì) cho biết cách đọc.",
      "a": "c4"
     },
     {
@@ -494,10 +570,10 @@
       "也"
      ],
      "extra": [
-      "亻",
+      "木",
       "气"
      ],
-     "note": "土 là đất, 也 đứng bên phải.",
+     "note": "地 là mặt đất nên có 土. Chữ 也 ở đây chỉ góp phần tạo chữ, không mang nghĩa \"cũng\".",
      "a": "c5"
     },
     {
@@ -514,41 +590,41 @@
       "氵",
       "禾"
      ],
-     "note": "钅 là kim loại: sắt là kim loại nên có bộ 钅.",
+     "note": "铁 là sắt, một loại kim loại nên có 钅. Mẹo nhớ: sắt để lâu bị gỉ, mất (失) dần.",
      "a": "c6"
     },
     {
-     "zh": "你",
-     "word": "你爸爸",
-     "wpy": "nǐ bàba",
-     "vi": "bố của bạn",
-     "lay": "lr",
+     "zh": "起",
+     "word": "起床",
+     "wpy": "qǐchuáng",
+     "vi": "ngủ dậy",
+     "lay": "bl",
      "parts": [
-      "亻",
-      "尔"
+      "走",
+      "己"
      ],
      "extra": [
-      "尼",
-      "氵"
+      "广",
+      "口"
      ],
-     "note": "亻 là người, 尔 nghĩa cổ là bạn.",
+     "note": "Tự mình (己) đứng dậy bước đi (走) là 起. Chữ 己 (jǐ) gợi cách đọc qǐ.",
      "a": "c7"
     },
     {
-     "zh": "呢",
-     "word": "你妈妈呢",
-     "wpy": "nǐ māma ne",
-     "vi": "còn mẹ bạn thì sao?",
-     "lay": "lr",
+     "zh": "床",
+     "word": "起床",
+     "wpy": "qǐchuáng",
+     "vi": "ngủ dậy",
+     "lay": "tl",
      "parts": [
-      "口",
-      "尼"
+      "广",
+      "木"
      ],
      "extra": [
-      "亻",
-      "且"
+      "走",
+      "土"
      ],
-     "note": "口 là miệng: chữ dùng để hỏi khi nói. 尼 (ní) gợi cách đọc.",
+     "note": "Đồ bằng gỗ (木) để nằm dưới mái nhà (广) là cái giường.",
      "a": "c8"
     }
    ]
