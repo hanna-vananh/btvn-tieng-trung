@@ -37,8 +37,10 @@ function sfx(ok){try{ac??=new(window.AudioContext||window.webkitAudioContext)();
  const note=(f,t,d,type,v,to)=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.015);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.02)};
  if(ok)[[784,0],[988,.1],[1319,.2]].forEach(([f,t])=>{note(f,t,.45,'sine',.22);note(f*2,t,.25,'sine',.06)});else{note(233,0,.2,'triangle',.28,185);note(175,.22,.34,'triangle',.28,123)}}catch(e){}
  return wait(ok?520:620)}
+let said=0; // goes up with every sound or answer: a sound that was due later is dropped when something newer came first
+const hush=()=>{au.pause();return++said};
 function playA(id,btn){
-  au.pause();au.src=DIR+'/audio/'+id+'.mp3'+VER;
+  hush();au.src=DIR+'/audio/'+id+'.mp3'+VER;
   $$('.on').forEach(b=>b.classList.remove('on'));
   if(btn)btn.classList.add('on');
   au.onended=au.onpause=()=>btn&&btn.classList.remove('on');
@@ -152,9 +154,8 @@ function fbText(ok,n){const fb=$('#fb');fb.className='fb '+(ok?'ok':'no');
 async function pickOne(j){
   const s=S,i=S.i,q=S.qs[i],t=S.tries[i]??=[];if(t.includes(j)||t.includes(q.ans)||t.length>=2)return;
   t.push(j);snap();const ok=j===q.ans,here=()=>live(s)&&S.i===i;
-  drawPick();sfx(ok);const done=ok||t.length>=2;await wait(650);if(!here())return;
-  await playA(q.id+'-'+j);
-  if(done&&!ok){await new Promise(r=>{au.onended=r;setTimeout(r,9000)});if(here())playA(q.id+'-'+q.ans)}
+  const my=hush();drawPick();sfx(ok);const done=ok||t.length>=2;await wait(650);if(!here())return;
+  if(said===my)playA(q.id+'-'+(done?q.ans:j)); // after the second miss: straight to the right answer
   if(done&&here())$('#nx')?.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
@@ -175,7 +176,7 @@ function drawPinyin(){
   $('#p1')?.addEventListener('click',e=>playA(q.id,e.currentTarget));
   const s=S,i=S.i;
   $$('.opt').forEach(b=>b.addEventListener('click',async()=>{const t=S.tries[i]??=[],j=+b.dataset.j;if(t.includes(j)||t.includes(q.ans)||t.length>=2)return;
-    t.push(j);snap();drawPinyin();const ok=j===q.ans;await sfx(ok);if((ok||t.length>=2)&&live(s)&&S.i===i)playA(q.id)}));
+    t.push(j);snap();const my=hush();drawPinyin();const ok=j===q.ans;await sfx(ok);if((ok||t.length>=2)&&live(s)&&S.i===i&&said===my)playA(q.id)}));
   wireNext(n,drawPinyin);
 }
 
@@ -221,11 +222,11 @@ function drawTickets(fx){
    <p class="fb" id="fb"></p><div id="lines"></div>${nextBtn(S.i,n,all,'Chuyến tiếp theo')}</div>`;
   wireBack();
   $$('.wag').forEach(b=>b.addEventListener('click',()=>{const x=+b.dataset.x;if(!fin(x)){S.sel=x;drawTickets()}playA(R.words[x].a)}));
-  $$('.tk').forEach(b=>b.addEventListener('click',async()=>{const x=S.sel,p=b.dataset.p;if(fin(x))return;st.t[x].push(p);snap();
+  $$('.tk').forEach(b=>b.addEventListener('click',async()=>{const x=S.sel,p=b.dataset.p;if(fin(x))return;st.t[x].push(p);snap();const my=hush();
     const good=p===W.py,end=fin(x);drawTickets(good?null:x);const fb=$('#fb');fb.className='fb '+(good?'ok':'no');
     fb.textContent=good?'Đúng vé rồi!':end?'Hết 2 lượt rồi. Con nhìn vé đúng trên toa nhé.':`${p} chưa đúng. Con nghe lại rồi chọn thêm 1 lần nữa nhé!`;
     if(end)$('#lines').innerHTML=`<div class="said ${good?'ok':'no'}"><button data-pl="${W.a}" aria-label="Nghe lại">▶</button><div class="tx"><span class="zh">${esc(W.zh)}</span> <span class="pyf" style="font-size:17px">${esc(W.py)}</span><small>${esc(W.vi)}</small></div></div>`,wireLines();
-    await sfx(good);if(live(s)&&S.i===i)playA(W.a);if($('#nx')&&!$('#nx').classList.contains('hide'))$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})}));
+    await sfx(good);if(live(s)&&S.i===i&&said===my)playA(W.a);if($('#nx')&&!$('#nx').classList.contains('hide'))$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})}));
   wireNext(n,()=>{S.sel=S.rounds[S.i].order[0];drawTickets()});
 }
 
@@ -246,7 +247,7 @@ function drawOrder(mark){
   $('#p1').addEventListener('click',e=>playA(q.id,e.currentTarget));$('#p2').addEventListener('click',e=>playA(q.id+'-cham',e.currentTarget));
   $$('[data-in]').forEach(b=>b.addEventListener('click',()=>{S.put.push(b.dataset.in);snap();drawOrder()}));
   $$('[data-out]').forEach(b=>b.addEventListener('click',()=>{S.put.splice(+b.dataset.out,1);snap();drawOrder()}));
-  $('#ck')?.addEventListener('click',async()=>{(S.tries[i]??=[]).push(S.put.slice());snap();const good=S.put.join()===q.tiles.join(),end=good||S.tries[i].length>=2;drawOrder(true);await sfx(good);if(end&&live(s)&&S.i===i){playA(q.id);$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+  $('#ck')?.addEventListener('click',async()=>{(S.tries[i]??=[]).push(S.put.slice());snap();const my=hush();const good=S.put.join()===q.tiles.join(),end=good||S.tries[i].length>=2;drawOrder(true);await sfx(good);if(end&&live(s)&&S.i===i){if(said===my)playA(q.id);$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})}});
   wireNext(n,()=>{S.put=[];drawOrder()});
 }
 
@@ -265,7 +266,7 @@ function drawWords(){
   wireBack();wireLines();if(t.length)fbText(ok,t.length);
   $('#p1').addEventListener('click',e=>playA(w.a,e.currentTarget));
   $$('.opt').forEach(b=>b.addEventListener('click',async()=>{const t=S.tries[i]??=[],o=b.dataset.o;if(t.includes(o)||t.includes(q.ans)||t.length>=2)return;
-    t.push(o);snap();drawWords();const good=o===q.ans;await sfx(good);if((good||t.length>=2)&&live(s)&&S.i===i){playA(w.a);$('#nx')?.scrollIntoView({behavior:'smooth',block:'nearest'})}}));
+    t.push(o);snap();const my=hush();drawWords();const good=o===q.ans;await sfx(good);if((good||t.length>=2)&&live(s)&&S.i===i){if(said===my)playA(w.a);$('#nx')?.scrollIntoView({behavior:'smooth',block:'nearest'})}}));
   wireNext(n,drawWords);
 }
 
@@ -310,8 +311,8 @@ function drawBuild(hint=''){
     const x=S.put;await wait(650);if(!live(s)||S.i!==i||S.put!==x||!x.every(Boolean))return; // a moment to see the two parts, or take one back
     const good=madeOf(q,x);S.put=[null,null];S.sel=0;
     if(good&&x[0]!==q.parts[0]){snap();return drawBuild('Đúng 2 mảnh rồi nhưng chưa đúng chỗ. Con đổi chỗ 2 mảnh nhé! (Không mất lượt.)')}
-    const t=S.tries[i]??=[];t.push(x);snap();drawBuild();await sfx(good);
-    if((good||t.length>=2)&&live(s)&&S.i===i){playA(q.a);$('#nx')?.scrollIntoView({behavior:'smooth',block:'nearest'})}}));
+    const t=S.tries[i]??=[];t.push(x);snap();const my=hush();drawBuild();await sfx(good);
+    if((good||t.length>=2)&&live(s)&&S.i===i){if(said===my)playA(q.a);$('#nx')?.scrollIntoView({behavior:'smooth',block:'nearest'})}}));
   wireNext(n,()=>{S.put=[null,null];S.sel=0;drawBuild()});
 }
 
@@ -354,7 +355,7 @@ function paintBox(){
 const MIME=['audio/mp4;codecs=mp4a.40.2','audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'];
 const askMic=()=>{ses.set('mic',Date.now());snap()},micOk=()=>ses.set('mic',null);
 let tape=null,micErr='';const deaf=new Set;
-function stopAll(){au.pause();$$('audio').forEach(a=>a.pause());if(tape){tape.drop=true;tape.stop()}}
+function stopAll(){hush();$$('audio').forEach(a=>a.pause());if(tape){tape.drop=true;tape.stop()}}
 async function record(onTick){ // resolves when recording has begun; .done gives {blob,quiet}
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw{name:'NoRecorder'};
   const m=await navigator.mediaDevices.getUserMedia({audio:true});let r,cx,peak=0,heard=false,iv,cap;const parts=[],t0=Date.now();
