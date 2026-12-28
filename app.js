@@ -283,17 +283,17 @@ function glyph(c,[x,y,w,h]){ // scale the ink of a part to its box, but never sq
   pen.font='100px '+HAN;const m=pen.measureText(c),l=-m.actualBoundingBoxLeft,t=-m.actualBoundingBoxAscent,W=m.actualBoundingBoxRight-l||100,H=m.actualBoundingBoxDescent-t||100;
   let a=w/W,b=h/H;a=Math.min(a,b*(w>h*1.3?1.7:1.15));b=Math.min(b,a*1.7);
   return`<text class="gl" font-size="100" transform="translate(${x+(w-W*a)/2-l*a} ${y+(h-H*b)/2-t*b}) scale(${a} ${b})">${c}</text>`}
-document.fonts?.addEventListener?.('loadingdone',()=>{if(S&&G?.type==='build'&&$('.frame'))$$('.frame .gl').forEach(g=>{g.outerHTML=glyph(g.textContent,FRAME[S.qs[S.i].lay][g.closest('[data-slot]').dataset.slot].b)})});
+document.fonts?.addEventListener?.('loadingdone',()=>{if(S&&G?.type==='build'&&$('.frame'))$$('.frame .gl').forEach(g=>{g.outerHTML=glyph(g.textContent,FRAME[S.qs[S.i].lay][g.closest('.ink').dataset.ink].b)})});
 function startBuild(){S={k:G.k,i:0,put:[null,null],sel:0,qs:shuffle(G.qs).map(q=>({...q,pool:shuffle([...q.parts,...q.extra])})),tries:[]};drawBuild()}
 const madeOf=(q,x)=>[...x].sort().join()===[...q.parts].sort().join();
 const partLine=p=>{const n=G.names[p];return`<p class="mean"><b class="zh">${p}</b><span><b>${esc(n.hv)}</b>: ${esc(n.m)}.</span></p>`};
 function drawBuild(hint=''){
   const q=S.qs[S.i],n=S.qs.length,t=S.tries[S.i]||[],ok=t.some(x=>madeOf(q,x)),done=ok||t.length>=2,s=S,i=S.i,bad=t.length&&!done&&!S.put.some(Boolean);
-  const slot=x=>`<g data-slot="${x}" role="button" tabindex="0" aria-label="Ô ${x+1}${S.put[x]?': '+S.put[x]:''}" class="${S.put[x]?'full':''} ${S.sel===x&&!S.put[x]?'sel':''}"><path d="${FRAME[q.lay][x].d}"/>${S.put[x]?glyph(S.put[x],FRAME[q.lay][x].b):''}</g>`;
+  const slot=x=>`<g data-slot="${x}" role="button" tabindex="0" aria-label="Ô ${x+1}${S.put[x]?': '+S.put[x]:''}" class="${S.put[x]?'full':''} ${S.sel===x&&!S.put[x]?'sel':''}"><path d="${FRAME[q.lay][x].d}"/></g>`,ink=x=>`<g class="ink" data-ink="${x}">${S.put[x]?glyph(S.put[x],FRAME[q.lay][x].b):''}</g>`; // ink above both places, so no part is cut off
   app.innerHTML=head(i,n)+`<p class="muted" style="text-align:center;margin:8px 0 0">Đặt 2 mảnh vào đúng chỗ trong khung</p>
    <p class="hz zh" style="margin:4px 0">${esc(done?q.word:q.word.replaceAll(q.zh,'□'))}</p><p class="qv" style="text-align:center"><span class="pyf">${esc(q.wpy)}</span> · ${esc(q.vi)}</p>
    <div class="play"><button id="p1">▶ Nghe từ</button></div>${rule('Tối đa 2 lượt. Bấm ô, rồi bấm mảnh.')}
-   ${done?`<div class="made zh ${ok?'ok':'no'}">${q.zh}</div>`:`<svg class="frame" viewBox="0 0 100 100">${slot(0)}${slot(1)}</svg>`}
+   ${done?`<div class="made zh ${ok?'ok':'no'}">${q.zh}</div>`:`<svg class="frame" viewBox="0 0 100 100">${slot(0)}${slot(1)}${ink(0)}${ink(1)}</svg>`}
    <p class="lay">Kết cấu: ${esc(G.lay[q.lay])}</p>
    ${done?'':`<div class="parts-pool">${q.pool.map(p=>`<button class="pt" data-in="${p}" ${S.put.includes(p)?'disabled':''}><span class="zh">${p}</span><small><b>${esc(G.names[p].hv)}</b><br>${esc(G.names[p].s)}</small></button>`).join('')}</div>`}
    <p class="fb" id="fb"></p>${done?`<div class="said ${ok?'ok':'no'}"><button data-pl="${q.a}" aria-label="Nghe lại">▶</button><div class="tx"><span class="zh">${q.parts.join(' + ')} = ${q.zh}</span>${q.parts.map(partLine).join('')}<p class="tip">${esc(q.note)}</p></div></div>`:''}${nextBtn(i,n,done)}</div>`;
