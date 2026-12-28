@@ -156,3 +156,10 @@ summary{cursor:pointer;min-height:32px}
 .lev{height:12px;background:#f1e6d6;border-radius:9px;overflow:hidden;margin:12px 0 0}.lev i{display:block;height:100%;width:0;background:var(--ok);transition:width .1s}
 #said{font-size:17px}.sent{font-weight:700;font-size:15px;color:var(--soft)}.sent.ok{color:var(--ok)}.sent.retry,.sent.bad{color:var(--bad)}
 .filebtn{display:grid;place-items:center;text-align:center;font-weight:700;border-radius:18px;cursor:pointer;margin-top:10px;min-height:48px;position:relative}.filebtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+/* ---- build a character from two parts ---- */
+.made{display:grid;place-items:center;width:150px;height:150px;margin:12px auto;border-radius:24px;font-size:104px;line-height:1;background:#fff;border:4px solid var(--line)}
+.made.ok{border-color:var(--ok);background:#effaf2}.made.no{border-color:var(--bad);background:#fdeaee}
+.made.parts{gap:8px;padding:8px;background:#fff8ea}.made.lr{grid-template-columns:1fr 1fr}.made.tb{grid-template-rows:1fr 1fr}
+.made i,.made button{width:100%;height:100%;min-height:0;border-radius:14px;border:3px dashed #d9c7ad;background:none;padding:0}.made button{border-style:solid;background:var(--sun);font-size:44px;line-height:1;display:grid;place-items:center}
+.parts-pool{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.pt{display:grid;place-items:center;min-height:84px;background:#fff;border:3px solid var(--line);box-shadow:0 4px 0 var(--line);padding:6px 4px}.pt .zh{font-size:36px;line-height:1.1}.pt small{font-size:13px;line-height:1.2;color:var(--soft);font-weight:600}.pt:disabled{opacity:.3}

@@ -1,6 +1,6 @@
 /* Web bài tập về nhà.
    Thêm buổi mới: tạo thư mục <unit>-<lesson>-<text>/ có data.json và audio/, rồi thêm một dòng vào catalog.json.
-   Kiểu game có sẵn (data.json > games[].type): pick, pinyin, memory, tickets, order, speak. */
+   Kiểu game có sẵn (data.json > games[].type): pick, pinyin, memory, tickets, order, words, build, speak. */
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const app=$('#app'),au=$('#au');
@@ -27,7 +27,8 @@ const when=t=>new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit
 /* ---------- catalog and data ---------- */
 let CAT=null,U=null,LS=null,T=null,G=null,DIR='',S=null;const cache={};
 const json=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.json()});
-const load=d=>cache[d]??=json(d+'/data.json').catch(e=>{delete cache[d];throw e});
+const VER='?v='+(document.currentScript?.src.split('?v=')[1]||0); // set in index.html
+const load=d=>cache[d]??=json(d+'/data.json'+VER).catch(e=>{delete cache[d];throw e});
 const at=h=>{const p=h.replace(/^#/,'').split('-'),u=CAT.units.find(x=>x.id===p[0]),l=u?.lessons.find(x=>x.id===p[1]),t=l?.texts.find(x=>x.id===p[2]);return{u,l,t,g:t?p.slice(3).join('-'):''}};
 
 /* ---------- sound ---------- */
@@ -37,13 +38,12 @@ function sfx(ok){try{ac??=new(window.AudioContext||window.webkitAudioContext)();
  if(ok)[[784,0],[988,.1],[1319,.2]].forEach(([f,t])=>{note(f,t,.45,'sine',.22);note(f*2,t,.25,'sine',.06)});else{note(233,0,.2,'triangle',.28,185);note(175,.22,.34,'triangle',.28,123)}}catch(e){}
  return wait(ok?520:620)}
 function playA(id,btn){
-  au.pause();au.src=DIR+'/audio/'+id+'.mp3';
+  au.pause();au.src=DIR+'/audio/'+id+'.mp3'+VER;
   $$('.on').forEach(b=>b.classList.remove('on'));
   if(btn)btn.classList.add('on');
   au.onended=au.onpause=()=>btn&&btn.classList.remove('on');
   return au.play().catch(()=>{btn&&btn.classList.remove('on')});
 }
-const SPK='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h9l12-10v32L15 30H6z"/><path d="M32 16q6 8 0 16M37 11q11 13 0 26" fill="none" stroke="#1d5f8f" stroke-width="4" stroke-linecap="round"/></svg>';
 
 /* ---------- pages: name, units, lessons, texts, games ---------- */
 function chrome(title){
@@ -119,9 +119,10 @@ async function pageResults(){chrome('Kết quả của con');
 const backBtn=()=>`<button class="back" data-home>← Về ${T.t}</button>`;
 function wireBack(){$$('[data-home]').forEach(b=>b.addEventListener('click',()=>{stopAll();location.hash=DIR}))}
 function head(i,n,w='Câu'){return`<div class="top">${backBtn()}<span class="muted">${w} ${i+1}/${n}</span></div><div class="card"><div class="qhead"><span>${G.t}</span></div><div class="bar"><i style="width:${i/n*100}%"></i></div>`}
+const more=q=>q.x?`<p class="note"><b>Từ mở rộng:</b> ${esc(q.x)}</p>`:''; // extra words, shown once the question is answered
 const rule=t=>`<p class="rule">${t}</p>`;
 const nextBtn=(i,n,show,w='Câu tiếp theo')=>`<button class="big go ${show?'':'hide'}" id="nx" style="margin-top:12px">${i+1<n?w+' ➜':'Xem kết quả ➜'}</button>`;
-function wireNext(n,draw){$('#nx').addEventListener('click',()=>{stopAll();S.i++;S.i<n?draw():result();scrollTo(0,0)})}
+function wireNext(n,draw){$('#nx').addEventListener('click',()=>{stopAll();S.i++;S.i<n?(draw(),snap()):result();scrollTo(0,0)})}
 const live=s=>S===s;
 
 /* ---------- pick: listen to a sentence, two tries ---------- */
@@ -133,7 +134,7 @@ function drawPick(){
    <p class="qz zh">${esc(q.qz)}</p><p class="qv">(${esc(q.qv)})</p>${rule('Con có tối đa 2 lượt chọn cho mỗi câu.')}
    <div class="opts">${q.order.map((j,pos)=>{const o=q.opts[j],cls=t.includes(j)?(j===q.ans?'right':'wrong'):done?(j===q.ans?'right':'dim'):'';
      return`<button class="opt ${cls}" data-j="${j}" ${done||t.includes(j)?'disabled':''}>${q.type==='img'?`<span class="L">${L[pos]}</span><img src="img/${o.img}.jpg" alt="Đáp án ${L[pos]}: ${esc(o.vi)}">`:`<span>${L[pos]}. ${esc(o.vi)}</span>`}</button>`}).join('')}</div>
-   <p class="fb" id="fb"></p><div id="lines">${t.map(j=>line(q,j)).join('')}${done&&!t.includes(q.ans)?line(q,q.ans,true):''}</div>${nextBtn(S.i,n,done)}</div>`;
+   <p class="fb" id="fb"></p><div id="lines">${t.map(j=>line(q,j)).join('')}${done&&!t.includes(q.ans)?line(q,q.ans,true):''}</div>${done?more(q):''}${nextBtn(S.i,n,done)}</div>`;
   wireBack();wireLines();
   $('#p1').addEventListener('click',e=>playA(q.id+'-'+q.ans,e.currentTarget));
   $('#p2').addEventListener('click',e=>playA(q.id+'-'+q.ans+'-cham',e.currentTarget));
@@ -176,23 +177,23 @@ function drawPinyin(){
   wireNext(n,drawPinyin);
 }
 
-/* ---------- memory tiles: picture + word, picture + sound ---------- */
+/* ---------- memory tiles: the picture says the word, the word card is silent ---------- */
 function startMemory(){S={k:G.k,i:0,miss:0,mixed:{},rounds:G.rounds.map(r=>({cards:shuffle(r.pairs.flatMap((_,w)=>[{w,s:'img'},{w,s:'txt'}])),done:[],seen:[]}))};drawMemory()}
 function drawMemory(){
   const R=G.rounds[S.i],st=S.rounds[S.i],n=G.rounds.length,s=S,i=S.i;let open=[],busy=false;
-  const face=c=>{const p=R.pairs[c.w];return c.s==='img'?`<img src="img/${p.img}.jpg" alt="">`:R.mode==='loa'?SPK:`<span class="zh">${esc(p.zh)}</span>`};
-  app.innerHTML=head(S.i,n,'Vòng')+`<h2>${R.t}</h2>${rule('Càng ít lật nhầm, con càng nhiều sao.')}
+  const face=c=>{const p=R.pairs[c.w];return c.s==='img'?`<img src="img/${p.img}.jpg" alt="">`:`<span class="zh">${esc(p.zh)}</span>`};
+  app.innerHTML=head(S.i,n,'Vòng')+`<h2>${R.t}</h2><p class="muted">Lật tranh để nghe từ, rồi tìm thẻ chữ Hán đúng. Thẻ chữ không có tiếng.</p>${rule('Càng ít lật nhầm, con càng nhiều sao.')}
    <p class="muted" id="cnt"></p><div class="mem">${st.cards.map((c,x)=>`<button class="tile ${st.done.includes(c.w)?'up ok':''}" data-x="${x}" aria-label="Thẻ ${x+1}"><i class="bk zh">车</i><i class="fr">${face(c)}</i></button>`).join('')}</div>
    <div id="lines"></div>${nextBtn(S.i,n,st.done.length===R.pairs.length,'Vòng tiếp theo')}</div>`;
   wireBack();const count=()=>$('#cnt').textContent=`Tìm được ${st.done.length}/${R.pairs.length} cặp · Lật nhầm ${S.miss} lần`;count();
   const tiles=$$('.tile');
   tiles.forEach((b,x)=>b.addEventListener('click',async()=>{
     const c=st.cards[x];if(busy||open.includes(x)||st.done.includes(c.w))return;
-    open.push(x);b.classList.add('up');const p=R.pairs[c.w];if(c.s==='txt')playA(p.a);
-    if(open.length<2)return;busy=true;const [a,d]=open,A=st.cards[a],B=st.cards[d];await wait(R.mode==='loa'&&c.s==='txt'?1100:600);if(!live(s)||S.i!==i)return;
+    open.push(x);b.classList.add('up');const p=R.pairs[c.w];if(c.s==='img')playA(p.a); // the word card stays silent, so the child has to read it
+    if(open.length<2)return;busy=true;const [a,d]=open,A=st.cards[a],B=st.cards[d];await wait(c.s==='img'?1100:600);if(!live(s)||S.i!==i)return;
     if(A.w===B.w){st.done.push(A.w);[a,d].forEach(k=>tiles[k].classList.add('ok'));
       $('#lines').innerHTML=`<div class="said ok"><button data-pl="${p.a}" aria-label="Nghe lại">▶</button><div class="tx"><span class="zh">${esc(p.zh)}</span> <span class="pyf" style="font-size:17px">${esc(p.py)}</span><small>${esc(p.vi)}</small></div></div>`;wireLines();
-      count();snap();await sfx(true);if(live(s)&&S.i===i)playA(p.a);
+      count();snap();await sfx(true);if(!live(s)||S.i!==i)return;
       if(st.done.length===R.pairs.length){$('#nx').classList.remove('hide');$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})}
     }else{
       // only a slip when the matching card had already been shown before
@@ -237,7 +238,7 @@ function drawOrder(mark){
    <div class="slots zh" aria-label="Câu của con">${S.put.map((w,x)=>`<button class="w1 ${show?(w===q.tiles[x]?'g':'b'):''}" data-out="${x}" ${done?'disabled':''}>${esc(w)}</button>`).join('')||'<span class="muted" style="font-family:Mali">Bấm thẻ chữ bên dưới để xếp vào đây</span>'}${S.put.length===q.tiles.length?`<b style="font-size:26px">${q.end}</b>`:''}</div>
    <div class="pool zh">${done?'':q.pool.filter(w=>!S.put.includes(w)).map(w=>`<button class="w1" data-in="${esc(w)}" ${S.put.length>=q.tiles.length?'disabled':''}>${esc(w)}</button>`).join('')}</div>
    ${done?'':`<button class="big" id="ck" ${S.put.length===q.tiles.length&&!mark?'':'disabled'}>Kiểm tra</button>`}
-   <p class="fb" id="fb"></p>${done?`<div class="said ${ok?'ok':'no'}"><button data-pl="${q.id}" aria-label="Nghe lại">▶</button><div class="tx zh">${esc(q.zh)}<small>${ok?'':'Câu đúng · '}${esc(q.vi)}</small></div></div>`:''}${nextBtn(S.i,n,done)}</div>`;
+   <p class="fb" id="fb"></p>${done?`<div class="said ${ok?'ok':'no'}"><button data-pl="${q.id}" aria-label="Nghe lại">▶</button><div class="tx zh">${esc(q.zh)}<small>${ok?'':'Câu đúng · '}${esc(q.vi)}</small></div></div>${more(q)}`:''}${nextBtn(S.i,n,done)}</div>`;
   wireBack();wireLines();if(t.length&&show)fbText(ok,t.length);
   if(mark&&!done)$('#fb').textContent='Thẻ đỏ chưa đúng chỗ. Con bấm thẻ đỏ để lấy ra, xếp lại rồi kiểm tra lần 2 nhé!';
   $('#p1').addEventListener('click',e=>playA(q.id,e.currentTarget));$('#p2').addEventListener('click',e=>playA(q.id+'-cham',e.currentTarget));
@@ -245,6 +246,46 @@ function drawOrder(mark){
   $$('[data-out]').forEach(b=>b.addEventListener('click',()=>{S.put.splice(+b.dataset.out,1);snap();drawOrder()}));
   $('#ck')?.addEventListener('click',async()=>{(S.tries[i]??=[]).push(S.put.slice());snap();const good=S.put.join()===q.tiles.join(),end=good||S.tries[i].length>=2;drawOrder(true);await sfx(good);if(end&&live(s)&&S.i===i){playA(q.id);$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})}});
   wireNext(n,()=>{S.put=[];drawOrder()});
+}
+
+/* ---------- words: meet new words (where does it travel?), then find the picture of a word ---------- */
+function startWords(){
+  const mk=(w,m)=>m?{w,m,opts:shuffle([w,...shuffle(G.words.filter(x=>x!==w)).slice(0,3)]).map(x=>x.img),ans:w.img}:{w,m,opts:G.groups.map(g=>g.k),ans:w.g};
+  S={k:G.k,i:0,qs:[...shuffle(G.words).map(w=>mk(w,0)),...shuffle(G.words).map(w=>mk(w,1))],tries:[]};drawWords()}
+function drawWords(){
+  const q=S.qs[S.i],w=q.w,n=S.qs.length,t=S.tries[S.i]||[],ok=t.includes(q.ans),done=ok||t.length>=2,s=S,i=S.i;
+  const cls=o=>t.includes(o)?(o===q.ans?'right':'wrong'):done?(o===q.ans?'right':'dim'):'';
+  const face=(o,x)=>{if(q.m)return `<span class="L">${L[x]}</span><img src="img/${o}.jpg" alt="Tranh ${L[x]}">`;const g=G.groups.find(g=>g.k===o);return `<span><span class="zh" style="font-size:24px">${g.zh}</span><br><small>${g.vi}</small></span>`};
+  app.innerHTML=head(i,n)+(q.m?`<p class="hz zh">${esc(w.zh)}</p>`:`<img class="qpic" src="img/${w.img}.jpg" alt=""><p class="hz zh" style="font-size:44px;margin:6px 0 0">${esc(w.zh)}</p><p class="qv"><span class="pyf">${esc(w.py)}</span> · ${esc(w.vi)}</p>`)+`
+   <div class="play"><button id="p1">▶ Nghe từ</button></div><p class="qz" style="font-size:20px">${q.m?'Tranh nào đúng với từ này?':'Phương tiện này đi ở đâu?'}</p>${rule('Con có tối đa 2 lượt chọn cho mỗi câu.')}
+   <div class="opts${q.m?'':' words'}">${q.opts.map((o,x)=>`<button class="opt ${cls(o)}" data-o="${o}" ${done||t.includes(o)?'disabled':''}>${face(o,x)}</button>`).join('')}</div>
+   <p class="fb" id="fb"></p>${done?`<div class="said ${ok?'ok':'no'}"><button data-pl="${w.a}" aria-label="Nghe lại">▶</button><div class="tx"><span class="zh">${esc(w.zh)}</span> <span class="pyf" style="font-size:17px">${esc(w.py)}</span><small>${esc(w.vi)}</small></div></div>`:''}${nextBtn(i,n,done)}</div>`;
+  wireBack();wireLines();if(t.length)fbText(ok,t.length);
+  $('#p1').addEventListener('click',e=>playA(w.a,e.currentTarget));
+  $$('.opt').forEach(b=>b.addEventListener('click',async()=>{const t=S.tries[i]??=[],o=b.dataset.o;if(t.includes(o)||t.includes(q.ans)||t.length>=2)return;
+    t.push(o);snap();drawWords();const good=o===q.ans;await sfx(good);if((good||t.length>=2)&&live(s)&&S.i===i){playA(w.a);$('#nx')?.scrollIntoView({behavior:'smooth',block:'nearest'})}}));
+  wireNext(n,drawWords);
+}
+
+/* ---------- build: put two parts together to make the character ---------- */
+function startBuild(){S={k:G.k,i:0,put:[],qs:shuffle(G.qs).map(q=>({...q,pool:shuffle([...q.parts,...q.extra])})),tries:[]};drawBuild()}
+const madeOf=(q,x)=>[...x].sort().join()===[...q.parts].sort().join();
+function drawBuild(){
+  const q=S.qs[S.i],n=S.qs.length,t=S.tries[S.i]||[],ok=t.some(x=>madeOf(q,x)),done=ok||t.length>=2,s=S,i=S.i,bad=t.length&&!done&&!S.put.length;
+  app.innerHTML=head(i,n)+`<p class="muted" style="text-align:center;margin:8px 0 0">Ghép 2 mảnh thành chữ còn thiếu</p>
+   <p class="hz zh" style="margin:4px 0">${esc(done?q.word:q.word.replaceAll(q.zh,'□'))}</p><p class="qv"><span class="pyf">${esc(q.wpy)}</span> · ${esc(q.vi)}</p>
+   <div class="play"><button id="p1">▶ Nghe từ</button></div>${rule('Con có tối đa 2 lượt ghép cho mỗi chữ.')}
+   ${done?`<div class="made zh ${ok?'ok':'no'}">${q.zh}</div>`:`<div class="made parts ${q.lay}">${[0,1].map(x=>S.put[x]?`<button data-out="${x}" class="zh">${S.put[x]}</button>`:'<i></i>').join('')}</div>`}
+   ${done?'':`<div class="parts-pool">${q.pool.map(p=>`<button class="pt" data-in="${p}" ${S.put.includes(p)?'disabled':''}><span class="zh">${p}</span><small>${esc(G.names[p])}</small></button>`).join('')}</div>`}
+   <p class="fb" id="fb"></p>${done?`<div class="said ${ok?'ok':'no'}"><button data-pl="${q.a}" aria-label="Nghe lại">▶</button><div class="tx"><span class="zh">${q.parts.join(' + ')} = ${q.zh}</span><small>${esc(q.note)}</small></div></div>`:''}${nextBtn(i,n,done)}</div>`;
+  wireBack();wireLines();if(done)fbText(ok,t.length);else if(bad){const f=$('#fb');f.className='fb no';f.textContent=`${t[0].join(' + ')} chưa đúng. Con ghép lại 1 lần nữa nhé!`}
+  $('#p1').addEventListener('click',e=>playA(q.a,e.currentTarget));
+  $$('[data-out]').forEach(b=>b.addEventListener('click',()=>{S.put.splice(+b.dataset.out,1);snap();drawBuild()}));
+  $$('[data-in]').forEach(b=>b.addEventListener('click',async()=>{if(S.put.length>1)return;S.put.push(b.dataset.in);snap();drawBuild();if(S.put.length<2)return;
+    await wait(550);if(!live(s)||S.i!==i||S.put.length<2)return; // a moment to see the two parts, or take one back
+    const t=S.tries[i]??=[],x=S.put,good=madeOf(q,x);t.push(x);S.put=[];snap();drawBuild();await sfx(good);
+    if((good||t.length>=2)&&live(s)&&S.i===i){playA(q.a);$('#nx')?.scrollIntoView({behavior:'smooth',block:'nearest'})}}));
+  wireNext(n,()=>{S.put=[];drawBuild()});
 }
 
 /* ---------- speak: hear a question, record the answer, the teacher listens and marks later ----------
@@ -363,6 +404,8 @@ const TALLY={
  pinyin:()=>twoTry(S.qs.map((q,i)=>{const t=S.tries[i]||[],key=q.opts[q.ans];return{n:t.length,ok:t.includes(q.ans),txt:`${q.zh}: ${key}`,html:`<b>Câu ${i+1}.</b> <span class="zh">${esc(q.zh)}</span><br><span class="pyf">${chose(t.map(j=>q.opts[j]),key)}<br><span class="v">Đáp án đúng: ${esc(key)}</span></span>`}})),
  tickets:()=>{const r=twoTry(G.rounds.flatMap((R,i)=>R.words.map((w,x)=>{const t=S.rounds[i].t[x];return{n:t.length,ok:t.includes(w.py),txt:`${w.zh}: ${w.py}`,html:`<span class="zh" style="font-size:20px">${esc(w.zh)}</span> (${esc(w.vi)})<br><span class="pyf">${chose(t,w.py)}<br><span class="v">Vé đúng: ${esc(w.py)}</span></span>`}})));r.score=r.score.replace('câu','vé');r.sub=r.sub.replaceAll('câu','vé');return r},
  order:()=>twoTry(S.qs.map((q,i)=>{const t=(S.tries[i]||[]).map(x=>x.join(' ')),key=q.tiles.join(' ');return{n:t.length,ok:t.includes(key),txt:`${q.zh} (${q.vi})`,html:`<b>Câu ${i+1}.</b> ${esc(q.vi)}<br><span class="zh">${chose(t,key)}<br><span class="v">Câu đúng: ${esc(q.zh)}</span></span>`}})),
+ words:()=>twoTry(S.qs.map((q,i)=>{const t=S.tries[i]||[],w=q.w,nm=o=>q.m?G.words.find(x=>x.img===o).vi:G.groups.find(g=>g.k===o).vi;return{n:t.length,ok:t.includes(q.ans),txt:`${w.zh} ${w.py}: ${w.vi}${q.m?'':', đi '+nm(q.ans)}`,html:`<b>Câu ${i+1}.</b> <span class="zh">${esc(w.zh)}</span> <span class="pyf">${esc(w.py)}</span> (${esc(w.vi)})<br>${chose(t.map(nm),nm(q.ans))}<br><span class="v">Đáp án: ${esc(nm(q.ans))}</span>`}})),
+ build:()=>{const r=twoTry(S.qs.map((q,i)=>{const t=S.tries[i]||[],key=q.parts.join(' + ');return{n:t.length,ok:t.some(x=>madeOf(q,x)),txt:`${q.zh} = ${key} (${q.word}: ${q.vi})`,html:`<b>Chữ ${i+1}.</b> <span class="zh" style="font-size:24px">${q.zh}</span> <span class="pyf">${esc(q.wpy)}</span> (${esc(q.vi)})<br><span class="zh">${chose(t.map(x=>madeOf(q,x)?key:x.join(' + ')),key)}<br><span class="v">${key} = ${q.zh}</span></span>`}}));r.score=r.score.replace('câu','chữ');r.sub=r.sub.replaceAll('câu','chữ');return r},
  memory:()=>{const n=G.rounds.reduce((a,r)=>a+r.pairs.length,0),m=Object.entries(S.mixed).sort((a,b)=>b[1]-a[1]).slice(0,5),info=Object.fromEntries(G.rounds.flatMap(r=>r.pairs.map(p=>[p.zh,p])));
    return{st:Math.max(2,5-Math.max(0,S.miss-2)*.25),score:`${n}/${n} cặp, lật nhầm ${S.miss} lần`,sub:'Chỉ tính nhầm khi con đã từng lật trúng thẻ đó rồi.',wrong:m.map(([w])=>`${w} ${info[w].py} (${info[w].vi})`),body:m.map(([w,k])=>`<div class="err"><span class="zh" style="font-size:22px">${esc(w)}</span> <span class="pyf">${esc(info[w].py)}</span> · ${esc(info[w].vi)} · nhầm ${k} lần</div>`).join('')}}
 };
@@ -419,13 +462,13 @@ async function pageSum(D,my){
 }
 
 /* ---------- routing, and state across the microphone reload ---------- */
-const START={pick:startPick,pinyin:startPinyin,memory:startMemory,tickets:startTickets,order:startOrder,speak:startSpeak};
-const DRAW={pick:drawPick,pinyin:drawPinyin,memory:drawMemory,tickets:drawTickets,order:drawOrder,speak:drawSpeak};
+const START={pick:startPick,pinyin:startPinyin,memory:startMemory,tickets:startTickets,order:startOrder,words:startWords,build:startBuild,speak:startSpeak};
+const DRAW={pick:drawPick,pinyin:drawPinyin,memory:drawMemory,tickets:drawTickets,order:drawOrder,words:drawWords,build:drawBuild,speak:drawSpeak};
 function snap(){if(S)ses.set('st',{S:{...S,res:S.res&&Object.fromEntries(Object.entries(S.res).map(([k,v])=>[k,{n:v.n,box:v.box}]))},h:location.hash,who})}
 let turn=0;
 async function route(back){
   const my=++turn;stopAll();S=null;onBox=null;
-  try{CAT??=await json('catalog.json')}catch(e){return fail()}
+  try{CAT??=await json('catalog.json'+VER)}catch(e){return fail()}
   if(my!==turn)return;
   if(!who)return login();
   const h=location.hash;
