@@ -248,17 +248,17 @@ function drawOrder(mark){
   wireNext(n,()=>{S.put=[];drawOrder()});
 }
 
-/* ---------- words: meet new words (where does it travel?), then find the picture of a word ---------- */
+/* ---------- words: see the picture, choose the characters; then see the characters, choose the picture ---------- */
 function startWords(){
-  const mk=(w,m)=>m?{w,m,opts:shuffle([w,...shuffle(G.words.filter(x=>x!==w)).slice(0,3)]).map(x=>x.img),ans:w.img}:{w,m,opts:G.groups.map(g=>g.k),ans:w.g};
+  const mk=(w,m)=>m?{w,m,opts:shuffle([w,...shuffle(G.words.filter(x=>x!==w)).slice(0,3)]).map(x=>x.img),ans:w.img}:{w,m,opts:shuffle([w,...shuffle(G.words.filter(x=>x!==w)).slice(0,3)]).map(x=>x.zh),ans:w.zh};
   S={k:G.k,i:0,qs:[...shuffle(G.words).map(w=>mk(w,0)),...shuffle(G.words).map(w=>mk(w,1))],tries:[]};drawWords()}
 function drawWords(){
   const q=S.qs[S.i],w=q.w,n=S.qs.length,t=S.tries[S.i]||[],ok=t.includes(q.ans),done=ok||t.length>=2,s=S,i=S.i;
   const cls=o=>t.includes(o)?(o===q.ans?'right':'wrong'):done?(o===q.ans?'right':'dim'):'';
-  const face=(o,x)=>{if(q.m)return `<span class="L">${L[x]}</span><img src="img/${o}.jpg" alt="Tranh ${L[x]}">`;const g=G.groups.find(g=>g.k===o);return `<span><span class="zh" style="font-size:24px">${g.zh}</span><br><small>${g.vi}</small></span>`};
-  app.innerHTML=head(i,n)+(q.m?`<p class="hz zh">${esc(w.zh)}</p>`:`<img class="qpic" src="img/${w.img}.jpg" alt=""><p class="hz zh" style="font-size:44px;margin:6px 0 0">${esc(w.zh)}</p><p class="qv"><span class="pyf">${esc(w.py)}</span> · ${esc(w.vi)}</p>`)+`
-   <div class="play"><button id="p1">▶ Nghe từ</button></div><p class="qz" style="font-size:20px">${q.m?'Tranh nào đúng với từ này?':'Phương tiện này đi ở đâu?'}</p>${rule('Con có tối đa 2 lượt chọn cho mỗi câu.')}
-   <div class="opts${q.m?'':' words'}">${q.opts.map((o,x)=>`<button class="opt ${cls(o)}" data-o="${o}" ${done||t.includes(o)?'disabled':''}>${face(o,x)}</button>`).join('')}</div>
+  const face=(o,x)=>{if(q.m)return `<span class="L">${L[x]}</span><img src="img/${o}.jpg" alt="Tranh ${L[x]}">`;return `<span class="zh" style="font-size:26px">${o}</span>`};
+  app.innerHTML=head(i,n)+(q.m?`<p class="hz zh">${esc(w.zh)}</p>`:`<img class="qpic" src="img/${w.img}.jpg" alt=""><p class="qv" style="font-size:20px;text-align:center"><span class="pyf">${esc(w.py)}</span> · ${esc(w.vi)}</p>`)+`
+   <div class="play"><button id="p1">▶ Nghe từ</button></div><p class="qz" style="font-size:20px">${q.m?'Tranh nào đúng với từ này?':'Chữ Hán nào đúng với tranh?'}</p>${rule('Con có tối đa 2 lượt chọn cho mỗi câu.')}
+   <div class="opts">${q.opts.map((o,x)=>`<button class="opt ${cls(o)}" data-o="${o}" ${done||t.includes(o)?'disabled':''}>${face(o,x)}</button>`).join('')}</div>
    <p class="fb" id="fb"></p>${done?`<div class="said ${ok?'ok':'no'}"><button data-pl="${w.a}" aria-label="Nghe lại">▶</button><div class="tx"><span class="zh">${esc(w.zh)}</span> <span class="pyf" style="font-size:17px">${esc(w.py)}</span><small>${esc(w.vi)}</small></div></div>`:''}${nextBtn(i,n,done)}</div>`;
   wireBack();wireLines();if(t.length)fbText(ok,t.length);
   $('#p1').addEventListener('click',e=>playA(w.a,e.currentTarget));
@@ -404,7 +404,7 @@ const TALLY={
  pinyin:()=>twoTry(S.qs.map((q,i)=>{const t=S.tries[i]||[],key=q.opts[q.ans];return{n:t.length,ok:t.includes(q.ans),txt:`${q.zh}: ${key}`,html:`<b>Câu ${i+1}.</b> <span class="zh">${esc(q.zh)}</span><br><span class="pyf">${chose(t.map(j=>q.opts[j]),key)}<br><span class="v">Đáp án đúng: ${esc(key)}</span></span>`}})),
  tickets:()=>{const r=twoTry(G.rounds.flatMap((R,i)=>R.words.map((w,x)=>{const t=S.rounds[i].t[x];return{n:t.length,ok:t.includes(w.py),txt:`${w.zh}: ${w.py}`,html:`<span class="zh" style="font-size:20px">${esc(w.zh)}</span> (${esc(w.vi)})<br><span class="pyf">${chose(t,w.py)}<br><span class="v">Vé đúng: ${esc(w.py)}</span></span>`}})));r.score=r.score.replace('câu','vé');r.sub=r.sub.replaceAll('câu','vé');return r},
  order:()=>twoTry(S.qs.map((q,i)=>{const t=(S.tries[i]||[]).map(x=>x.join(' ')),key=q.tiles.join(' ');return{n:t.length,ok:t.includes(key),txt:`${q.zh} (${q.vi})`,html:`<b>Câu ${i+1}.</b> ${esc(q.vi)}<br><span class="zh">${chose(t,key)}<br><span class="v">Câu đúng: ${esc(q.zh)}</span></span>`}})),
- words:()=>twoTry(S.qs.map((q,i)=>{const t=S.tries[i]||[],w=q.w,nm=o=>q.m?G.words.find(x=>x.img===o).vi:G.groups.find(g=>g.k===o).vi.split(' · ').pop();return{n:t.length,ok:t.includes(q.ans),txt:`${w.zh} ${w.py}: ${w.vi}${q.m?'':', đi '+nm(q.ans)}`,html:`<b>Câu ${i+1}.</b> <span class="zh">${esc(w.zh)}</span> <span class="pyf">${esc(w.py)}</span> (${esc(w.vi)})<br>${chose(t.map(nm),nm(q.ans))}<br><span class="v">Đáp án: ${esc(nm(q.ans))}</span>`}})),
+ words:()=>twoTry(S.qs.map((q,i)=>{const t=S.tries[i]||[],w=q.w,nm=o=>q.m?G.words.find(x=>x.img===o).vi:o;return{n:t.length,ok:t.includes(q.ans),txt:`${w.zh} ${w.py}: ${w.vi}`,html:`<b>Câu ${i+1}.</b> <span class="zh">${esc(w.zh)}</span> <span class="pyf">${esc(w.py)}</span> (${esc(w.vi)})<br>${chose(t.map(nm),nm(q.ans))}<br><span class="v">Đáp án: ${esc(nm(q.ans))}</span>`}})),
  build:()=>{const r=twoTry(S.qs.map((q,i)=>{const t=S.tries[i]||[],key=q.parts.join(' + ');return{n:t.length,ok:t.some(x=>madeOf(q,x)),txt:`${q.zh} = ${key} (${q.word}: ${q.vi})`,html:`<b>Chữ ${i+1}.</b> <span class="zh" style="font-size:24px">${q.zh}</span> <span class="pyf">${esc(q.wpy)}</span> (${esc(q.vi)})<br><span class="zh">${chose(t.map(x=>madeOf(q,x)?key:x.join(' + ')),key)}<br><span class="v">${key} = ${q.zh}</span></span>`}}));r.score=r.score.replace('câu','chữ');r.sub=r.sub.replaceAll('câu','chữ');return r},
  memory:()=>{const n=G.rounds.reduce((a,r)=>a+r.pairs.length,0),m=Object.entries(S.mixed).sort((a,b)=>b[1]-a[1]).slice(0,5),info=Object.fromEntries(G.rounds.flatMap(r=>r.pairs.map(p=>[p.zh,p])));
    return{st:Math.max(2,5-Math.max(0,S.miss-2)*.25),score:`${n}/${n} cặp, lật nhầm ${S.miss} lần`,sub:'Chỉ tính nhầm khi con đã từng lật trúng thẻ đó rồi.',wrong:m.map(([w])=>`${w} ${info[w].py} (${info[w].vi})`),body:m.map(([w,k])=>`<div class="err"><span class="zh" style="font-size:22px">${esc(w)}</span> <span class="pyf">${esc(info[w].py)}</span> · ${esc(info[w].vi)} · nhầm ${k} lần</div>`).join('')}}

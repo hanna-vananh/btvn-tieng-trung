@@ -3,88 +3,52 @@
   {
    "k": "tu-moi",
    "type": "words",
-   "t": "Từ mới: đi ở đâu?",
-   "d": "Học thêm 7 phương tiện, chọn nơi chúng đi, rồi tìm tranh đúng.",
+   "t": "Từ mở rộng",
+   "d": "6 từ trong khung Extra Words trang 87: nhìn tranh chọn chữ Hán, rồi nhìn chữ chọn tranh.",
    "c": "var(--mint)",
    "n": "新",
-   "groups": [
-    {
-     "k": "lu",
-     "zh": "路上",
-     "vi": "lùshang · trên đường"
-    },
-    {
-     "k": "tie",
-     "zh": "铁路",
-     "vi": "tiělù · đường ray"
-    },
-    {
-     "k": "tian",
-     "zh": "天上",
-     "vi": "tiānshang · trên trời"
-    },
-    {
-     "k": "shui",
-     "zh": "水上",
-     "vi": "shuǐshang · trên nước"
-    }
-   ],
    "words": [
-    {
-     "zh": "自行车",
-     "py": "zìxíngchē",
-     "vi": "xe đạp",
-     "a": "w-81ea-884c-8f66",
-     "img": "xe-dap",
-     "g": "lu"
-    },
-    {
-     "zh": "摩托车",
-     "py": "mótuōchē",
-     "vi": "xe máy",
-     "a": "w-6469-6258-8f66",
-     "img": "xe-may",
-     "g": "lu"
-    },
-    {
-     "zh": "卡车",
-     "py": "kǎchē",
-     "vi": "xe tải",
-     "a": "w-5361-8f66",
-     "img": "xe-tai",
-     "g": "lu"
-    },
     {
      "zh": "火车",
      "py": "huǒchē",
      "vi": "tàu hỏa",
      "a": "w-706b-8f66",
-     "img": "huo-che",
-     "g": "tie"
+     "img": "huo-che"
     },
     {
-     "zh": "高铁",
-     "py": "gāotiě",
-     "vi": "tàu cao tốc",
-     "a": "w-9ad8-94c1",
-     "img": "tau-cao-toc",
-     "g": "tie"
+     "zh": "电车",
+     "py": "diànchē",
+     "vi": "tàu điện",
+     "a": "w-7535-8f66",
+     "img": "dien-che"
     },
     {
-     "zh": "直升机",
-     "py": "zhíshēngjī",
-     "vi": "máy bay trực thăng",
-     "a": "w-76f4-5347-673a",
-     "img": "truc-thang",
-     "g": "tian"
+     "zh": "飞机",
+     "py": "fēijī",
+     "vi": "máy bay",
+     "a": "w-98de-673a",
+     "img": "fei-ji"
     },
     {
-     "zh": "小船",
-     "py": "xiǎochuán",
-     "vi": "thuyền nhỏ",
-     "a": "w-5c0f-8239",
-     "img": "thuyen",
-     "g": "shui"
+     "zh": "渡船",
+     "py": "dùchuán",
+     "vi": "phà",
+     "a": "w-6e21-8239",
+     "img": "du-chuan"
+    },
+    {
+     "zh": "出租车",
+     "py": "chūzūchē",
+     "vi": "taxi",
+     "a": "w-51fa-79df-8f66",
+     "img": "chu-zu-che"
+    },
+    {
+     "zh": "公共汽车",
+     "py": "gōnggòng qìchē",
+     "vi": "xe buýt công cộng",
+     "a": "w-516c-5171-6c7d-8f66",
+     "img": "gong-jiao"
     }
    ]
   },
@@ -210,7 +174,8 @@
        "vi": "phà",
        "img": "du-chuan"
       }
-     ]
+     ],
+     "x": "电车 (diànchē) là tàu điện"
     },
     {
      "id": "n5",
@@ -239,19 +204,20 @@
        "vi": "phà",
        "img": "du-chuan"
       }
-     ]
+     ],
+     "x": "渡船 (dùchuán) là phà"
     },
     {
      "id": "n6",
      "qz": "朋友怎么上学？",
      "qv": "Bạn của mình đi học bằng gì?",
      "type": "img",
-     "ans": 0,
+     "ans": 3,
      "opts": [
       {
-       "zh": "我朋友骑自行车上学。",
-       "vi": "xe đạp",
-       "img": "xe-dap"
+       "zh": "我朋友坐电车上学。",
+       "vi": "tàu điện",
+       "img": "dien-che"
       },
       {
        "zh": "我朋友走路上学。",
@@ -269,7 +235,7 @@
        "img": "gong-jiao"
       }
      ],
-     "x": "自行车 (zìxíngchē) là xe đạp. Đi xe đạp thì nói 骑 (qí), không nói 坐"
+     "x": "公共汽车 (gōnggòng qìchē) là xe buýt công cộng"
     },
     {
      "id": "n7",
@@ -279,9 +245,9 @@
      "ans": 2,
      "opts": [
       {
-       "zh": "我哥哥骑自行车上班。",
-       "vi": "xe đạp",
-       "img": "xe-dap"
+       "zh": "我哥哥坐火车上班。",
+       "vi": "tàu hỏa",
+       "img": "huo-che"
       },
       {
        "zh": "我哥哥开车上班。",
@@ -289,9 +255,9 @@
        "img": "bo-lai-xe"
       },
       {
-       "zh": "我哥哥骑摩托车上班。",
-       "vi": "xe máy",
-       "img": "xe-may"
+       "zh": "我哥哥坐出租车上班。",
+       "vi": "taxi",
+       "img": "chu-zu-che"
       },
       {
        "zh": "我哥哥坐电车上班。",
@@ -299,7 +265,7 @@
        "img": "dien-che"
       }
      ],
-     "x": "摩托车 (mótuōchē) là xe máy. Đi xe máy cũng nói 骑 (qí)"
+     "x": "出租车 (chūzūchē) là taxi"
     },
     {
      "id": "n8",
@@ -404,33 +370,32 @@
     },
     {
      "id": "n12",
-     "qz": "弟弟怎么回家？",
-     "qv": "Em trai về nhà bằng gì?",
+     "qz": "弟弟怎么上学？",
+     "qv": "Em trai đi học bằng gì?",
      "type": "img",
      "ans": 2,
      "opts": [
       {
-       "zh": "我弟弟坐出租车回家。",
+       "zh": "我弟弟坐出租车上学。",
        "vi": "taxi",
        "img": "chu-zu-che"
       },
       {
-       "zh": "我弟弟坐公共汽车回家。",
+       "zh": "我弟弟坐公共汽车上学。",
        "vi": "xe buýt công cộng",
        "img": "gong-jiao"
       },
       {
-       "zh": "我弟弟走路回家。",
+       "zh": "我弟弟走路上学。",
        "vi": "đi bộ",
        "img": "me-di-bo"
       },
       {
-       "zh": "我弟弟骑自行车回家。",
-       "vi": "xe đạp",
-       "img": "xe-dap"
+       "zh": "我弟弟坐校车上学。",
+       "vi": "xe buýt trường",
+       "img": "be-xe-buyt"
       }
-     ],
-     "x": "回家 (huíjiā) là về nhà"
+     ]
     }
    ]
   },
@@ -443,36 +408,14 @@
    "n": "拼",
    "a": [
     {
-     "id": "p1",
-     "zh": "自行车",
-     "py": "zìxíngchē",
+     "id": "g2-1",
+     "zh": "星期",
+     "py": "xīngqī",
      "opts": [
-      "zìxíngchē",
-      "zhìxíngchē",
-      "zìxínchē",
-      "zīxíngchē"
-     ]
-    },
-    {
-     "id": "p2",
-     "zh": "高铁",
-     "py": "gāotiě",
-     "opts": [
-      "gāotiě",
-      "gāotiè",
-      "gǎotiě",
-      "kāotiě"
-     ]
-    },
-    {
-     "id": "p3",
-     "zh": "卡车",
-     "py": "kǎchē",
-     "opts": [
-      "kǎchē",
-      "kāchē",
-      "gǎchē",
-      "kǎcē"
+      "xīngqī",
+      "xīnqī",
+      "xíngqī",
+      "xīngjī"
      ]
     },
     {
@@ -509,6 +452,17 @@
      ]
     },
     {
+     "id": "g2-5",
+     "zh": "中国",
+     "py": "Zhōngguó",
+     "opts": [
+      "Zhōngguò",
+      "Zōngguó",
+      "Zhōngguó",
+      "Zhēngguó"
+     ]
+    },
+    {
      "id": "g2-6",
      "zh": "朋友",
      "py": "péngyou",
@@ -528,6 +482,17 @@
       "sàngwǔ",
       "shàngwū",
       "shàngwǔ"
+     ]
+    },
+    {
+     "id": "g2-8",
+     "zh": "中午",
+     "py": "zhōngwǔ",
+     "opts": [
+      "zōngwǔ",
+      "zhōngwú",
+      "zhōngwǔ",
+      "zhēngwǔ"
      ]
     }
    ],
@@ -608,21 +573,21 @@
    "c": "var(--pink)",
    "n": "字",
    "names": {
-    "女": "nữ, con gái",
-    "马": "mã, con ngựa",
+    "女": "con gái",
+    "马": "con ngựa",
     "父": "cha",
     "巴": "ba",
-    "木": "mộc, cây",
+    "木": "cây",
     "交": "giao",
     "足": "chân",
     "各": "các",
     "从": "2 người",
     "土": "đất",
-    "日": "mặt trời",
-    "月": "mặt trăng",
-    "亻": "người",
-    "乍": "sạ",
-    "子": "con",
+    "方": "vuông",
+    "攵": "bộ phộc",
+    "又": "lại",
+    "欠": "thiếu",
+    "门": "cửa",
     "口": "miệng"
    },
    "qs": [
@@ -638,7 +603,7 @@
      ],
      "extra": [
       "木",
-      "子"
+      "土"
      ],
      "note": "女 (con gái) cho biết nghĩa, 马 (mǎ) cho biết cách đọc.",
      "a": "c1"
@@ -655,7 +620,7 @@
      ],
      "extra": [
       "女",
-      "日"
+      "口"
      ],
      "note": "父 (cha) cho biết nghĩa, 巴 (bā) cho biết cách đọc.",
      "a": "c2"
@@ -671,8 +636,8 @@
       "交"
      ],
      "extra": [
-      "土",
-      "马"
+      "女",
+      "足"
      ],
      "note": "木 là cây: ngày xưa trường học làm bằng gỗ. 交 (jiāo) gợi cách đọc.",
      "a": "c3"
@@ -698,68 +663,68 @@
      "zh": "坐",
      "word": "坐车",
      "wpy": "zuò chē",
-     "vi": "ngồi xe, đi xe",
+     "vi": "đi xe (ngồi trên xe)",
      "lay": "tb",
      "parts": [
       "从",
       "土"
      ],
      "extra": [
-      "日",
-      "女"
+      "父",
+      "马"
      ],
      "note": "从 là 2 người, 土 là đất: 2 người ngồi trên mặt đất.",
      "a": "c5"
     },
     {
-     "zh": "明",
-     "word": "明天",
-     "wpy": "míngtiān",
-     "vi": "ngày mai",
+     "zh": "放",
+     "word": "放学",
+     "wpy": "fàngxué",
+     "vi": "tan học",
      "lay": "lr",
      "parts": [
-      "日",
-      "月"
+      "方",
+      "攵"
      ],
      "extra": [
-      "木",
-      "口"
+      "欠",
+      "交"
      ],
-     "note": "日 mặt trời đứng cạnh 月 mặt trăng thì rất sáng.",
+     "note": "方 (fāng) cho biết cách đọc. 攵 là bộ phộc trong bài 4 trang 89.",
      "a": "c6"
     },
     {
-     "zh": "作",
-     "word": "工作",
-     "wpy": "gōngzuò",
-     "vi": "công việc",
+     "zh": "欢",
+     "word": "喜欢",
+     "wpy": "xǐhuan",
+     "vi": "thích",
      "lay": "lr",
      "parts": [
-      "亻",
-      "乍"
+      "又",
+      "欠"
      ],
      "extra": [
-      "女",
-      "日"
+      "攵",
+      "女"
      ],
-     "note": "亻 là người: người thì làm việc. 乍 gợi cách đọc.",
+     "note": "又 đứng bên trái. 欠 là bộ khiếm trong bài 4 trang 89.",
      "a": "c7"
     },
     {
-     "zh": "好",
-     "word": "你好",
-     "wpy": "nǐ hǎo",
-     "vi": "xin chào",
-     "lay": "lr",
+     "zh": "问",
+     "word": "问",
+     "wpy": "wèn",
+     "vi": "hỏi",
+     "lay": "tb",
      "parts": [
-      "女",
-      "子"
+      "门",
+      "口"
      ],
      "extra": [
-      "马",
-      "日"
+      "土",
+      "方"
      ],
-     "note": "女 là mẹ, 子 là con: mẹ ở bên con thì thật tốt.",
+     "note": "口 (miệng) đặt trong 门 (cửa): đứng ở cửa mở miệng hỏi.",
      "a": "c8"
     }
    ]
@@ -777,24 +742,21 @@
      "q": "你每天怎么上学？",
      "qv": "Mỗi ngày con đi học bằng gì?",
      "a": "我每天坐校车上学。",
-     "apy": "Wǒ měitiān zuò xiàochē shàngxué.",
-     "hint": "Nhà con đi xe máy? Con nói 骑摩托车 (qí mótuōchē)."
+     "apy": "Wǒ měitiān zuò xiàochē shàngxué."
     },
     {
      "id": "g3-2",
      "q": "你爸爸怎么上班？",
      "qv": "Bố con đi làm bằng gì?",
      "a": "我爸爸开车上班。",
-     "apy": "Wǒ bàba kāichē shàngbān.",
-     "hint": "Nhà con đi xe máy? Con nói 骑摩托车 (qí mótuōchē)."
+     "apy": "Wǒ bàba kāichē shàngbān."
     },
     {
      "id": "g3-3",
      "q": "你妈妈走路上班吗？",
      "qv": "Mẹ con có đi bộ đi làm không?",
      "a": "不，她坐公共汽车上班。",
-     "apy": "Bù, tā zuò gōnggòng qìchē shàngbān.",
-     "hint": "Nhà con đi xe máy? Con nói 骑摩托车 (qí mótuōchē)."
+     "apy": "Bù, tā zuò gōnggòng qìchē shàngbān."
     },
     {
      "id": "g3-4",
@@ -812,12 +774,11 @@
     },
     {
      "id": "g3-6",
-     "q": "他怎么回家？",
-     "qv": "Nhìn tranh: Bạn ấy về nhà bằng xe này.",
-     "a": "他骑自行车回家。",
-     "apy": "Tā qí zìxíngchē huíjiā.",
-     "img": "xe-dap",
-     "hint": "Từ mở rộng: 自行车 (zìxíngchē) là xe đạp."
+     "q": "他怎么上班？",
+     "qv": "Nhìn tranh: Chú ấy đi làm bằng gì?",
+     "a": "他坐电车上班。",
+     "apy": "Tā zuò diànchē shàngbān.",
+     "img": "dien-che"
     }
    ]
   }
