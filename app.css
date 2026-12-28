@@ -160,9 +160,10 @@ summary{cursor:pointer;min-height:32px}
 .made{display:grid;place-items:center;width:150px;height:150px;margin:12px auto;border-radius:24px;font-size:104px;line-height:1;background:#fff;border:4px solid var(--line)}
 .made.ok{border-color:var(--ok);background:#effaf2}.made.no{border-color:var(--bad);background:#fdeaee}
 .frame{display:block;width:196px;height:196px;margin:12px auto 4px;touch-action:manipulation}
-.frame g{cursor:pointer;outline:none}.frame path{fill:#fff8ea;stroke:#cdb892;stroke-width:1.5;stroke-dasharray:4 3;stroke-linejoin:round}
-.frame .sel path,.frame g:focus-visible path{fill:#fff0b8;stroke:#c77700;stroke-width:2.4}.frame .full path{fill:var(--sun)}
-.frame .gl{font-family:"LXGW WenKai GB Screen","LXGW WenKai Screen","PingFang SC","Microsoft YaHei",sans-serif;fill:var(--ink,#3b2f2f);pointer-events:none}
+.frame g{cursor:pointer;outline:none}.frame g[data-slot] path{fill:#fff8ea;stroke:#cdb892;stroke-width:1.5;stroke-dasharray:4 3;stroke-linejoin:round}
+.frame g.sel[data-slot] path,.frame g[data-slot]:focus-visible path{fill:#fff0b8;stroke:#c77700;stroke-width:2.4}.frame g.full[data-slot] path{fill:var(--sun)}
+.frame .gl{font-family:"LXGW WenKai GB Screen","LXGW WenKai Screen","PingFang SC","Microsoft YaHei",sans-serif;fill:var(--ink,#3b2f2f);pointer-events:none;stroke:none;stroke-width:0;stroke-dasharray:none}
+.ph{height:.95em;width:1.05em;vertical-align:-.12em;fill:currentColor}.pt .ph{height:32px;width:40px;vertical-align:middle}
 .lay{text-align:center;margin:0 0 10px;font-weight:700;font-size:15px;color:var(--soft)}
 .mean{display:flex;gap:10px;align-items:baseline;margin:6px 0 0;font-size:16px;line-height:1.4}.mean>.zh{font-size:24px;flex:none;width:28px}
 .tip{margin:8px 0 0;padding-top:8px;border-top:2px dashed var(--line);font-size:16px;line-height:1.45}

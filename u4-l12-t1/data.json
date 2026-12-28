@@ -569,9 +569,10 @@
    "k": "ghep-chu",
    "type": "build",
    "t": "Ghép bộ thủ tạo chữ",
-   "d": "Đặt 2 mảnh vào đúng chỗ trong khung để tạo thành chữ Hán. Mỗi chữ có 2 lượt.",
+   "d": "6 bộ thủ của Lesson 12, rồi ôn 6 bộ đã học. Đặt 2 mảnh vào đúng chỗ trong khung. Mỗi chữ có 2 lượt.",
    "c": "var(--pink)",
    "n": "字",
+   "les": 12,
    "lay": {
     "lr": "trái - phải",
     "tb": "trên - dưới",
@@ -620,11 +621,6 @@
      "s": "mỗi, từng",
      "m": "mỗi, từng (mỗi người, mỗi nơi)"
     },
-    "几": {
-     "hv": "kỷ",
-     "s": "bàn nhỏ",
-     "m": "cái bàn nhỏ, cũng có nghĩa là mấy, đọc là jī"
-    },
     "方": {
      "hv": "phương",
      "s": "hướng, vuông",
@@ -633,7 +629,7 @@
     "攵": {
      "hv": "phộc",
      "s": "tay cầm que",
-     "m": "bàn tay cầm que, chỉ việc làm bằng tay"
+     "m": "bàn tay cầm que, chỉ việc làm bằng tay. Sách ghi nghĩa là writing, việc viết"
     },
     "又": {
      "hv": "hựu",
@@ -642,8 +638,8 @@
     },
     "欠": {
      "hv": "khiếm",
-     "s": "há miệng",
-     "m": "thiếu. Hình chữ cổ vẽ một người đang há miệng"
+     "s": "thiếu, nợ",
+     "m": "thiếu, nợ. Hình chữ cổ vẽ một người đang há miệng"
     },
     "门": {
      "hv": "môn",
@@ -654,110 +650,103 @@
      "hv": "khẩu",
      "s": "miệng",
      "m": "cái miệng"
+    },
+    "禾": {
+     "hv": "hòa",
+     "s": "cây lúa",
+     "m": "cây lúa"
+    },
+    "钅": {
+     "hv": "kim",
+     "s": "kim loại",
+     "m": "kim loại. Đây là chữ 金 khi đứng bên trái"
+    },
+    "失": {
+     "hv": "thất",
+     "s": "đánh mất",
+     "m": "mất, đánh mất"
+    },
+    "娄": {
+     "hv": "lâu",
+     "s": "họ Lâu",
+     "m": "một họ của người Trung Quốc. Ở đây phần này góp âm đọc thời xưa"
+    },
+    "士": {
+     "hv": "sĩ",
+     "s": "người có học",
+     "m": "người có học, người trí thức"
+    },
+    "⺮": {
+     "hv": "trúc",
+     "s": "cây tre",
+     "m": "cây tre. Đây là chữ 竹 khi đứng ở trên",
+     "t": "bộ trúc",
+     "d": "M79 -56Q78 -56 76 -57Q71 -62 69 -64Q67 -66 67 -67L67 -68L61 -67Q58 -64 55 -62Q52 -59 51 -59Q49 -59 49 -60Q49 -61 50 -63Q56 -70 59 -75Q61 -80 61 -82Q61 -84 63 -84Q64 -84 65 -83Q69 -81 69 -79Q69 -78 66 -74Q85 -75 86 -76Q88 -76 88 -76Q89 -76 90 -75Q92 -74 93 -73Q93 -72 93 -71Q93 -70 91 -69L74 -68Q82 -62 82 -60Q82 -59 81 -58Q80 -56 79 -56ZM9 -51Q7 -51 7 -52Q7 -53 9 -55Q19 -65 26 -77Q27 -79 27 -81Q27 -83 29 -83Q30 -83 31 -82Q33 -81 34 -80Q35 -79 35 -78Q35 -77 32 -72Q46 -73 48 -74Q49 -74 50 -74Q51 -74 53 -73Q55 -71 55 -69Q55 -68 52 -68L36 -66Q39 -65 41 -63Q43 -61 43 -60Q43 -59 42 -57Q41 -56 40 -56Q38 -56 37 -57Q34 -60 32 -62Q29 -64 29 -65L29 -66L27 -66Q20 -58 12 -52Q10 -51 9 -51Z",
+     "b": [
+      7,
+      -84,
+      86,
+      33
+     ]
+    },
+    "寺": {
+     "hv": "tự",
+     "s": "ngôi chùa",
+     "m": "ngôi chùa"
+    },
+    "亻": {
+     "hv": "nhân",
+     "s": "người đứng",
+     "m": "người. Đây là chữ 人 khi đứng bên trái"
+    },
+    "尔": {
+     "hv": "nhĩ",
+     "s": "bạn (cổ)",
+     "m": "bạn, cách gọi thời xưa, đọc là ěr"
+    },
+    "日": {
+     "hv": "nhật",
+     "s": "mặt trời",
+     "m": "mặt trời, ngày"
+    },
+    "月": {
+     "hv": "nguyệt",
+     "s": "mặt trăng",
+     "m": "mặt trăng, tháng"
+    },
+    "喜下": {
+     "hv": "phần dưới",
+     "s": "có 口 miệng",
+     "m": "không phải một bộ riêng. Trong đó có chữ 口 (khẩu) là cái miệng",
+     "t": "phần dưới chữ 喜",
+     "d": "M11 -16Q10 -16 8 -17Q6 -18 5 -21Q5 -22 5 -22Q5 -23 6 -23Q9 -22 10 -22L41 -24Q41 -24 35 -29Q34 -30 34 -31Q34 -31 34 -32Q34 -31 33 -31Q30 -31 29 -33Q27 -34 27 -35L27 -38Q26 -48 25 -49Q24 -51 24 -52Q24 -53 26 -53Q28 -53 32 -52L74 -54Q76 -54 77 -52Q79 -51 79 -50Q79 -49 78 -48Q78 -48 76 -41Q79 -38 79 -37Q79 -35 78 -35Q75 -35 68 -35Q70 -33 70 -31Q70 -30 62 -24L87 -25Q90 -26 91 -26Q92 -26 93 -26Q94 -26 95 -26Q98 -23 98 -21Q98 -19 96 -19ZM34 -40L69 -41L70 -47L34 -45ZM33 11Q31 11 29 10Q27 9 27 7Q27 6 27 5Q27 4 27 -2Q26 -9 25 -11Q24 -12 24 -13Q24 -15 27 -15Q28 -15 33 -13L75 -14Q77 -14 78 -13Q80 -11 80 -11Q80 -10 79 -9Q79 -9 77 0Q79 3 79 4Q79 6 78 6Q77 6 35 7L35 8Q35 11 33 11ZM35 1L69 0L71 -8L34 -6ZM39 -34Q40 -33 41 -33Q43 -31 46 -29Q48 -27 48 -26Q48 -24 48 -24L54 -24Q62 -31 63 -34ZM36 -33L35 -33Q35 -33 35 -32Q35 -33 35 -33Q35 -33 36 -33Z",
+     "b": [
+      5,
+      -54,
+      93,
+      65
+     ]
     }
    },
    "qs": [
     {
-     "zh": "妈",
-     "word": "妈妈",
-     "wpy": "māma",
-     "vi": "mẹ",
+     "zh": "数",
+     "word": "数",
+     "wpy": "shù",
+     "vi": "số",
      "lay": "lr",
      "parts": [
-      "女",
-      "马"
-     ],
-     "extra": [
-      "木",
-      "口"
-     ],
-     "note": "Mẹ là phụ nữ nên có 女. Chữ 马 (mǎ) cho biết cách đọc mā.",
-     "a": "c1"
-    },
-    {
-     "zh": "爸",
-     "word": "爸爸",
-     "wpy": "bàba",
-     "vi": "bố",
-     "lay": "tb",
-     "parts": [
-      "父",
-      "巴"
-     ],
-     "extra": [
-      "女",
-      "口"
-     ],
-     "note": "Bố là người cha nên có 父. Chữ 巴 (bā) cho biết cách đọc bà.",
-     "a": "c2"
-    },
-    {
-     "zh": "校",
-     "word": "校车",
-     "wpy": "xiàochē",
-     "vi": "xe buýt trường",
-     "lay": "lr",
-     "parts": [
-      "木",
-      "交"
-     ],
-     "extra": [
-      "足",
-      "方"
-     ],
-     "note": "Mẹo nhớ: trường học có bàn ghế gỗ (木), là nơi các bạn gặp nhau (交).",
-     "a": "c3"
-    },
-    {
-     "zh": "路",
-     "word": "走路",
-     "wpy": "zǒulù",
-     "vi": "đi bộ",
-     "lay": "lr",
-     "parts": [
-      "足",
-      "各"
-     ],
-     "extra": [
-      "木",
-      "口"
-     ],
-     "note": "Mẹo nhớ: mỗi (各) người đặt chân (足) bước đi thì thành con đường.",
-     "a": "c4"
-    },
-    {
-     "zh": "机",
-     "word": "飞机",
-     "wpy": "fēijī",
-     "vi": "máy bay",
-     "lay": "lr",
-     "parts": [
-      "木",
-      "几"
-     ],
-     "extra": [
-      "又",
-      "门"
-     ],
-     "note": "Máy móc ngày xưa làm bằng gỗ (木). Chữ 几 (jī) cho biết cách đọc.",
-     "a": "c5"
-    },
-    {
-     "zh": "放",
-     "word": "放学",
-     "wpy": "fàngxué",
-     "vi": "tan học",
-     "lay": "lr",
-     "parts": [
-      "方",
+      "娄",
       "攵"
      ],
      "extra": [
       "欠",
-      "交"
+      "女"
      ],
-     "note": "Tay (攵) thả ra là 放. Chữ 方 (fāng) cho biết cách đọc. 放学 là được thả ra khỏi giờ học.",
-     "a": "c6"
+     "rad": "攵",
+     "les": 12,
+     "note": "Mẹo nhớ: tay cầm que (攵) chỉ từng thứ một để đếm ra số.",
+     "a": "c1"
     },
     {
      "zh": "欢",
@@ -773,8 +762,29 @@
       "攵",
       "女"
      ],
+     "rad": "欠",
+     "les": 12,
      "note": "Mẹo nhớ: vui thích thì há miệng (欠) cười, cười rồi lại (又) cười.",
-     "a": "c7"
+     "a": "c2"
+    },
+    {
+     "zh": "喜",
+     "word": "喜欢",
+     "wpy": "xǐhuan",
+     "vi": "thích",
+     "lay": "tb",
+     "parts": [
+      "士",
+      "喜下"
+     ],
+     "extra": [
+      "⺮",
+      "口"
+     ],
+     "rad": "士",
+     "les": 12,
+     "note": "Chữ 喜 nghĩa là vui. Hình chữ cổ vẽ cái trống ở trên, cái miệng (口) ở dưới: đánh trống, cười nói là vui.",
+     "a": "c3"
     },
     {
      "zh": "问",
@@ -790,8 +800,162 @@
       "木",
       "方"
      ],
+     "rad": "门",
+     "les": 12,
      "note": "Đứng ở cửa (门) mở miệng (口) để hỏi. Chữ 门 (mén) gợi cách đọc wèn.",
+     "a": "c4"
+    },
+    {
+     "zh": "等",
+     "word": "等",
+     "wpy": "děng",
+     "vi": "đợi, chờ",
+     "lay": "tb",
+     "parts": [
+      "⺮",
+      "寺"
+     ],
+     "extra": [
+      "士",
+      "口"
+     ],
+     "rad": "⺮",
+     "les": 12,
+     "note": "Mẹo nhớ: đứng đợi bạn dưới bóng tre (⺮) trước cổng chùa (寺).",
+     "a": "c5"
+    },
+    {
+     "zh": "铁",
+     "word": "地铁",
+     "wpy": "dìtiě",
+     "vi": "tàu điện ngầm",
+     "lay": "lr",
+     "parts": [
+      "钅",
+      "失"
+     ],
+     "extra": [
+      "木",
+      "禾"
+     ],
+     "rad": "钅",
+     "les": 12,
+     "note": "铁 là sắt, một loại kim loại nên có 钅. Mẹo nhớ: sắt để lâu bị gỉ, mất (失) dần.",
+     "a": "c6"
+    },
+    {
+     "zh": "妈",
+     "word": "妈妈",
+     "wpy": "māma",
+     "vi": "mẹ",
+     "lay": "lr",
+     "parts": [
+      "女",
+      "马"
+     ],
+     "extra": [
+      "木",
+      "口"
+     ],
+     "rad": "女",
+     "les": 4,
+     "note": "Mẹ là phụ nữ nên có 女. Chữ 马 (mǎ) cho biết cách đọc mā.",
+     "a": "c7"
+    },
+    {
+     "zh": "爸",
+     "word": "爸爸",
+     "wpy": "bàba",
+     "vi": "bố",
+     "lay": "tb",
+     "parts": [
+      "父",
+      "巴"
+     ],
+     "extra": [
+      "女",
+      "口"
+     ],
+     "rad": "父",
+     "les": 7,
+     "note": "Bố là người cha nên có 父. Chữ 巴 (bā) cho biết cách đọc bà.",
      "a": "c8"
+    },
+    {
+     "zh": "校",
+     "word": "校车",
+     "wpy": "xiàochē",
+     "vi": "xe buýt trường",
+     "lay": "lr",
+     "parts": [
+      "木",
+      "交"
+     ],
+     "extra": [
+      "足",
+      "方"
+     ],
+     "rad": "木",
+     "les": 9,
+     "note": "Mẹo nhớ: trường học có bàn ghế gỗ (木), là nơi các bạn gặp nhau (交).",
+     "a": "c9"
+    },
+    {
+     "zh": "路",
+     "word": "走路",
+     "wpy": "zǒulù",
+     "vi": "đi bộ",
+     "lay": "lr",
+     "parts": [
+      "足",
+      "各"
+     ],
+     "extra": [
+      "木",
+      "口"
+     ],
+     "rad": "足",
+     "les": 9,
+     "note": "Mẹo nhớ: mỗi (各) người đặt chân (足) bước đi thì thành con đường.",
+     "a": "c10"
+    },
+    {
+     "zh": "你",
+     "word": "你",
+     "wpy": "nǐ",
+     "vi": "bạn",
+     "lay": "lr",
+     "parts": [
+      "亻",
+      "尔"
+     ],
+     "extra": [
+      "女",
+      "日"
+     ],
+     "rad": "亻",
+     "les": 4,
+     "note": "你 là gọi một người nên có 亻. Chữ 尔 (ěr) thời xưa cũng nghĩa là bạn.",
+     "a": "c11"
+    },
+    {
+     "zh": "明",
+     "word": "明天",
+     "wpy": "míngtiān",
+     "vi": "ngày mai",
+     "lay": "lr",
+     "parts": [
+      "日",
+      "月"
+     ],
+     "extra": [
+      "口",
+      "木"
+     ],
+     "rad": "日",
+     "les": 5,
+     "note": "Mặt trời (日) và mặt trăng (月) cùng tỏa sáng nên 明 là sáng.",
+     "a": "c12"
     }
    ]
   },

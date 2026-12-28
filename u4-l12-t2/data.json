@@ -393,9 +393,10 @@
    "k": "ghep-chu",
    "type": "build",
    "t": "Ghép bộ thủ tạo chữ",
-   "d": "Đặt 2 mảnh vào đúng chỗ trong khung để tạo thành chữ Hán. Mỗi chữ có 2 lượt.",
+   "d": "6 bộ thủ của Lesson 12, rồi ôn 6 bộ đã học. Đặt 2 mảnh vào đúng chỗ trong khung. Mỗi chữ có 2 lượt.",
    "c": "var(--pink)",
    "n": "字",
+   "les": 12,
    "lay": {
     "lr": "trái - phải",
     "tb": "trên - dưới",
@@ -408,6 +409,31 @@
      "hv": "mộc",
      "s": "cây, gỗ",
      "m": "cái cây, gỗ"
+    },
+    "方": {
+     "hv": "phương",
+     "s": "hướng, vuông",
+     "m": "phương hướng, hình vuông, đọc là fāng"
+    },
+    "攵": {
+     "hv": "phộc",
+     "s": "tay cầm que",
+     "m": "bàn tay cầm que, chỉ việc làm bằng tay. Sách ghi nghĩa là writing, việc viết"
+    },
+    "又": {
+     "hv": "hựu",
+     "s": "lại, tay",
+     "m": "lại, thêm lần nữa. Hình chữ cổ vẽ một bàn tay"
+    },
+    "欠": {
+     "hv": "khiếm",
+     "s": "thiếu, nợ",
+     "m": "thiếu, nợ. Hình chữ cổ vẽ một người đang há miệng"
+    },
+    "门": {
+     "hv": "môn",
+     "s": "cửa",
+     "m": "cái cửa, đọc là mén"
     },
     "口": {
      "hv": "khẩu",
@@ -423,16 +449,6 @@
      "hv": "tâm",
      "s": "trái tim",
      "m": "trái tim, chỉ suy nghĩ và cảm xúc"
-    },
-    "八": {
-     "hv": "bát",
-     "s": "số 8, chia ra",
-     "m": "số 8. Hình chữ cổ vẽ hai nét tách ra hai bên, nghĩa là chia ra"
-    },
-    "厶": {
-     "hv": "tư",
-     "s": "riêng tư",
-     "m": "của riêng mình"
     },
     "禾": {
      "hv": "hòa",
@@ -488,9 +504,159 @@
      "hv": "nghiễm",
      "s": "mái nhà",
      "m": "rộng. Hình chữ cổ vẽ một mái nhà"
+    },
+    "士": {
+     "hv": "sĩ",
+     "s": "người có học",
+     "m": "người có học, người trí thức"
+    },
+    "⺮": {
+     "hv": "trúc",
+     "s": "cây tre",
+     "m": "cây tre. Đây là chữ 竹 khi đứng ở trên",
+     "t": "bộ trúc",
+     "d": "M79 -56Q78 -56 76 -57Q71 -62 69 -64Q67 -66 67 -67L67 -68L61 -67Q58 -64 55 -62Q52 -59 51 -59Q49 -59 49 -60Q49 -61 50 -63Q56 -70 59 -75Q61 -80 61 -82Q61 -84 63 -84Q64 -84 65 -83Q69 -81 69 -79Q69 -78 66 -74Q85 -75 86 -76Q88 -76 88 -76Q89 -76 90 -75Q92 -74 93 -73Q93 -72 93 -71Q93 -70 91 -69L74 -68Q82 -62 82 -60Q82 -59 81 -58Q80 -56 79 -56ZM9 -51Q7 -51 7 -52Q7 -53 9 -55Q19 -65 26 -77Q27 -79 27 -81Q27 -83 29 -83Q30 -83 31 -82Q33 -81 34 -80Q35 -79 35 -78Q35 -77 32 -72Q46 -73 48 -74Q49 -74 50 -74Q51 -74 53 -73Q55 -71 55 -69Q55 -68 52 -68L36 -66Q39 -65 41 -63Q43 -61 43 -60Q43 -59 42 -57Q41 -56 40 -56Q38 -56 37 -57Q34 -60 32 -62Q29 -64 29 -65L29 -66L27 -66Q20 -58 12 -52Q10 -51 9 -51Z",
+     "b": [
+      7,
+      -84,
+      86,
+      33
+     ]
+    },
+    "寺": {
+     "hv": "tự",
+     "s": "ngôi chùa",
+     "m": "ngôi chùa"
+    },
+    "喜下": {
+     "hv": "phần dưới",
+     "s": "có 口 miệng",
+     "m": "không phải một bộ riêng. Trong đó có chữ 口 (khẩu) là cái miệng",
+     "t": "phần dưới chữ 喜",
+     "d": "M11 -16Q10 -16 8 -17Q6 -18 5 -21Q5 -22 5 -22Q5 -23 6 -23Q9 -22 10 -22L41 -24Q41 -24 35 -29Q34 -30 34 -31Q34 -31 34 -32Q34 -31 33 -31Q30 -31 29 -33Q27 -34 27 -35L27 -38Q26 -48 25 -49Q24 -51 24 -52Q24 -53 26 -53Q28 -53 32 -52L74 -54Q76 -54 77 -52Q79 -51 79 -50Q79 -49 78 -48Q78 -48 76 -41Q79 -38 79 -37Q79 -35 78 -35Q75 -35 68 -35Q70 -33 70 -31Q70 -30 62 -24L87 -25Q90 -26 91 -26Q92 -26 93 -26Q94 -26 95 -26Q98 -23 98 -21Q98 -19 96 -19ZM34 -40L69 -41L70 -47L34 -45ZM33 11Q31 11 29 10Q27 9 27 7Q27 6 27 5Q27 4 27 -2Q26 -9 25 -11Q24 -12 24 -13Q24 -15 27 -15Q28 -15 33 -13L75 -14Q77 -14 78 -13Q80 -11 80 -11Q80 -10 79 -9Q79 -9 77 0Q79 3 79 4Q79 6 78 6Q77 6 35 7L35 8Q35 11 33 11ZM35 1L69 0L71 -8L34 -6ZM39 -34Q40 -33 41 -33Q43 -31 46 -29Q48 -27 48 -26Q48 -24 48 -24L54 -24Q62 -31 63 -34ZM36 -33L35 -33Q35 -33 35 -32Q35 -33 35 -33Q35 -33 36 -33Z",
+     "b": [
+      5,
+      -54,
+      93,
+      65
+     ]
     }
    },
    "qs": [
+    {
+     "zh": "放",
+     "word": "放学",
+     "wpy": "fàngxué",
+     "vi": "tan học",
+     "lay": "lr",
+     "parts": [
+      "方",
+      "攵"
+     ],
+     "extra": [
+      "欠",
+      "木"
+     ],
+     "rad": "攵",
+     "les": 12,
+     "note": "Tay (攵) thả ra là 放. Chữ 方 (fāng) cho biết cách đọc. 放学 là được thả ra khỏi giờ học.",
+     "a": "c1"
+    },
+    {
+     "zh": "欢",
+     "word": "喜欢",
+     "wpy": "xǐhuan",
+     "vi": "thích",
+     "lay": "lr",
+     "parts": [
+      "又",
+      "欠"
+     ],
+     "extra": [
+      "攵",
+      "禾"
+     ],
+     "rad": "欠",
+     "les": 12,
+     "note": "Mẹo nhớ: vui thích thì há miệng (欠) cười, cười rồi lại (又) cười.",
+     "a": "c2"
+    },
+    {
+     "zh": "喜",
+     "word": "喜欢",
+     "wpy": "xǐhuan",
+     "vi": "thích",
+     "lay": "tb",
+     "parts": [
+      "士",
+      "喜下"
+     ],
+     "extra": [
+      "⺮",
+      "心"
+     ],
+     "rad": "士",
+     "les": 12,
+     "note": "Chữ 喜 nghĩa là vui. Hình chữ cổ vẽ cái trống ở trên, cái miệng (口) ở dưới: đánh trống, cười nói là vui.",
+     "a": "c3"
+    },
+    {
+     "zh": "问",
+     "word": "问",
+     "wpy": "wèn",
+     "vi": "hỏi",
+     "lay": "s3",
+     "parts": [
+      "门",
+      "口"
+     ],
+     "extra": [
+      "土",
+      "广"
+     ],
+     "rad": "门",
+     "les": 12,
+     "note": "Đứng ở cửa (门) mở miệng (口) để hỏi. Chữ 门 (mén) gợi cách đọc wèn.",
+     "a": "c4"
+    },
+    {
+     "zh": "等",
+     "word": "等",
+     "wpy": "děng",
+     "vi": "đợi, chờ",
+     "lay": "tb",
+     "parts": [
+      "⺮",
+      "寺"
+     ],
+     "extra": [
+      "士",
+      "心"
+     ],
+     "rad": "⺮",
+     "les": 12,
+     "note": "Mẹo nhớ: đứng đợi bạn dưới bóng tre (⺮) trước cổng chùa (寺).",
+     "a": "c5"
+    },
+    {
+     "zh": "铁",
+     "word": "地铁",
+     "wpy": "dìtiě",
+     "vi": "tàu điện ngầm",
+     "lay": "lr",
+     "parts": [
+      "钅",
+      "失"
+     ],
+     "extra": [
+      "氵",
+      "土"
+     ],
+     "rad": "钅",
+     "les": 12,
+     "note": "铁 là sắt, một loại kim loại nên có 钅. Mẹo nhớ: sắt để lâu bị gỉ, mất (失) dần.",
+     "a": "c6"
+    },
     {
      "zh": "怎",
      "word": "怎么",
@@ -505,25 +671,10 @@
       "口",
       "土"
      ],
+     "rad": "心",
+     "les": 4,
      "note": "Trong lòng (心) bỗng nhiên (乍) tự hỏi: làm thế nào nhỉ? Chữ 乍 (zhà) gợi cách đọc zěn.",
-     "a": "c1"
-    },
-    {
-     "zh": "公",
-     "word": "公共",
-     "wpy": "gōnggòng",
-     "vi": "công cộng",
-     "lay": "tb",
-     "parts": [
-      "八",
-      "厶"
-     ],
-     "extra": [
-      "口",
-      "心"
-     ],
-     "note": "Chia (八) cái riêng (厶) ra cho mọi người thì thành của chung.",
-     "a": "c2"
+     "a": "c7"
     },
     {
      "zh": "租",
@@ -539,8 +690,10 @@
       "钅",
       "也"
      ],
+     "rad": "禾",
+     "les": 7,
      "note": "租 là thuê: ngày xưa thuê ruộng trả bằng lúa (禾). Chữ 且 ở đây gợi cách đọc, giống trong chữ 姐.",
-     "a": "c3"
+     "a": "c8"
     },
     {
      "zh": "汽",
@@ -556,8 +709,10 @@
       "钅",
       "土"
      ],
+     "rad": "氵",
+     "les": 7,
      "note": "Nước (氵) bốc thành hơi (气) là hơi nước. Chữ 气 (qì) cho biết cách đọc.",
-     "a": "c4"
+     "a": "c9"
     },
     {
      "zh": "地",
@@ -573,25 +728,10 @@
       "木",
       "气"
      ],
+     "rad": "土",
+     "les": 10,
      "note": "地 là mặt đất nên có 土. Chữ 也 ở đây chỉ góp phần tạo chữ, không mang nghĩa \"cũng\".",
-     "a": "c5"
-    },
-    {
-     "zh": "铁",
-     "word": "地铁",
-     "wpy": "dìtiě",
-     "vi": "tàu điện ngầm",
-     "lay": "lr",
-     "parts": [
-      "钅",
-      "失"
-     ],
-     "extra": [
-      "氵",
-      "禾"
-     ],
-     "note": "铁 là sắt, một loại kim loại nên có 钅. Mẹo nhớ: sắt để lâu bị gỉ, mất (失) dần.",
-     "a": "c6"
+     "a": "c10"
     },
     {
      "zh": "起",
@@ -607,8 +747,10 @@
       "广",
       "口"
      ],
+     "rad": "走",
+     "les": 11,
      "note": "Tự mình (己) đứng dậy bước đi (走) là 起. Chữ 己 (jǐ) gợi cách đọc qǐ.",
-     "a": "c7"
+     "a": "c11"
     },
     {
      "zh": "床",
@@ -624,8 +766,10 @@
       "走",
       "土"
      ],
+     "rad": "广",
+     "les": 9,
      "note": "Đồ bằng gỗ (木) để nằm dưới mái nhà (广) là cái giường.",
-     "a": "c8"
+     "a": "c12"
     }
    ]
   },

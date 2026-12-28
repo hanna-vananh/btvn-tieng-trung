@@ -280,13 +280,16 @@ const FRAME={
  bl:[{d:'M4 4H52V70H96V96H4Z',b:[7,8,46,84]},{d:'M57 4H96V65H57Z',b:[60,12,32,46]}]};
 const pen=document.createElement('canvas').getContext('2d'),HAN='"LXGW WenKai GB Screen","LXGW WenKai Screen","PingFang SC","Microsoft YaHei",sans-serif';
 function glyph(c,[x,y,w,h]){ // scale the ink of a part to its box, but never squash it beyond recognition
+  const n=G.names?.[c];if(n?.d){const[X,Y,W,H]=n.b;let a=w/W,b=h/H;a=Math.min(a,b*1.7);b=Math.min(b,a*1.7);return`<path class="gl" d="${n.d}" transform="translate(${x+(w-W*a)/2-X*a} ${y+(h-H*b)/2-Y*b}) scale(${a} ${b})"/>`} // a part most phones have no letter for
   pen.font='100px '+HAN;const m=pen.measureText(c),l=-m.actualBoundingBoxLeft,t=-m.actualBoundingBoxAscent,W=m.actualBoundingBoxRight-l||100,H=m.actualBoundingBoxDescent-t||100;
   let a=w/W,b=h/H;a=Math.min(a,b*(w>h*1.3?1.7:1.15));b=Math.min(b,a*1.7);
-  return`<text class="gl" font-size="100" transform="translate(${x+(w-W*a)/2-l*a} ${y+(h-H*b)/2-t*b}) scale(${a} ${b})">${c}</text>`}
-document.fonts?.addEventListener?.('loadingdone',()=>{if(S&&G?.type==='build'&&$('.frame'))$$('.frame .gl').forEach(g=>{g.outerHTML=glyph(g.textContent,FRAME[S.qs[S.i].lay][g.closest('.ink').dataset.ink].b)})});
-function startBuild(){S={k:G.k,i:0,put:[null,null],sel:0,qs:shuffle(G.qs).map(q=>({...q,pool:shuffle([...q.parts,...q.extra])})),tries:[]};drawBuild()}
+  return`<text class="gl t" font-size="100" transform="translate(${x+(w-W*a)/2-l*a} ${y+(h-H*b)/2-t*b}) scale(${a} ${b})">${c}</text>`}
+document.fonts?.addEventListener?.('loadingdone',()=>{if(S&&G?.type==='build'&&$('.frame'))$$('.frame .gl.t').forEach(g=>{g.outerHTML=glyph(g.textContent,FRAME[S.qs[S.i].lay][g.closest('.ink').dataset.ink].b)})});
+function startBuild(){S={k:G.k,i:0,put:[null,null],sel:0,qs:[...shuffle(G.qs.filter(q=>q.les===G.les)),...shuffle(G.qs.filter(q=>q.les!==G.les))].map(q=>({...q,pool:shuffle([...q.parts,...q.extra])})),tries:[]};drawBuild()}
 const madeOf=(q,x)=>[...x].sort().join()===[...q.parts].sort().join();
-const partLine=p=>{const n=G.names[p];return`<p class="mean"><b class="zh">${p}</b><span><b>${esc(n.hv)}</b>: ${esc(n.m)}.</span></p>`};
+const pt=p=>G.names[p]?.t||p; // a part in plain words, for the results
+const ph=p=>{const n=G.names[p];return n?.d?`<svg class="ph" viewBox="${n.b.join(' ')}" role="img" aria-label="${esc(n.t)}"><path d="${n.d}"/></svg>`:p};
+const partLine=(p,q)=>{const n=G.names[p];return`<p class="mean"><b class="zh">${ph(p)}</b><span><b>${n.d&&p!==q.rad?'Phần dưới':(p===q.rad?'Bộ ':'')+esc(n.hv)}</b>: ${esc(n.m)}.</span></p>`};
 function drawBuild(hint=''){
   const q=S.qs[S.i],n=S.qs.length,t=S.tries[S.i]||[],ok=t.some(x=>madeOf(q,x)),done=ok||t.length>=2,s=S,i=S.i,bad=t.length&&!done&&!S.put.some(Boolean);
   const slot=x=>`<g data-slot="${x}" role="button" tabindex="0" aria-label="Ô ${x+1}${S.put[x]?': '+S.put[x]:''}" class="${S.put[x]?'full':''} ${S.sel===x&&!S.put[x]?'sel':''}"><path d="${FRAME[q.lay][x].d}"/></g>`,ink=x=>`<g class="ink" data-ink="${x}">${S.put[x]?glyph(S.put[x],FRAME[q.lay][x].b):''}</g>`; // ink above both places, so no part is cut off
@@ -294,11 +297,11 @@ function drawBuild(hint=''){
    <p class="hz zh" style="margin:4px 0">${esc(done?q.word:q.word.replaceAll(q.zh,'□'))}</p><p class="qv" style="text-align:center"><span class="pyf">${esc(q.wpy)}</span> · ${esc(q.vi)}</p>
    <div class="play"><button id="p1">▶ Nghe từ</button></div>${rule('Tối đa 2 lượt. Bấm ô, rồi bấm mảnh.')}
    ${done?`<div class="made zh ${ok?'ok':'no'}">${q.zh}</div>`:`<svg class="frame" viewBox="0 0 100 100">${slot(0)}${slot(1)}${ink(0)}${ink(1)}</svg>`}
-   <p class="lay">Kết cấu: ${esc(G.lay[q.lay])}</p>
-   ${done?'':`<div class="parts-pool">${q.pool.map(p=>`<button class="pt" data-in="${p}" ${S.put.includes(p)?'disabled':''}><span class="zh">${p}</span><small><b>${esc(G.names[p].hv)}</b><br>${esc(G.names[p].s)}</small></button>`).join('')}</div>`}
-   <p class="fb" id="fb"></p>${done?`<div class="said ${ok?'ok':'no'}"><button data-pl="${q.a}" aria-label="Nghe lại">▶</button><div class="tx"><span class="zh">${q.parts.join(' + ')} = ${q.zh}</span>${q.parts.map(partLine).join('')}<p class="tip">${esc(q.note)}</p></div></div>`:''}${nextBtn(i,n,done)}</div>`;
+   <p class="lay">${q.les===G.les?`Bộ thủ của Lesson ${G.les}`:`Ôn bộ thủ đã học ở Lesson ${q.les}`}<br>Kết cấu: ${esc(G.lay[q.lay])}</p>
+   ${done?'':`<div class="parts-pool">${q.pool.map(p=>`<button class="pt" data-in="${p}" ${S.put.includes(p)?'disabled':''}><span class="zh">${ph(p)}</span><small><b>${esc(G.names[p].hv)}</b><br>${esc(G.names[p].s)}</small></button>`).join('')}</div>`}
+   <p class="fb" id="fb"></p>${done?`<div class="said ${ok?'ok':'no'}"><button data-pl="${q.a}" aria-label="Nghe lại">▶</button><div class="tx"><span class="zh">${q.parts.map(ph).join(' + ')} = ${q.zh}</span>${q.parts.map(p=>partLine(p,q)).join('')}<p class="tip">${esc(q.note).replace(/⺮/g,ph)}</p></div></div>`:''}${nextBtn(i,n,done)}</div>`;
   wireBack();wireLines();const say=x=>{const f=$('#fb');f.className='fb no';f.textContent=x};
-  if(done)fbText(ok,t.length);else if(hint)say(hint);else if(bad)say(`${t[0].join(' + ')} chưa đúng. Con ghép lại 1 lần nữa nhé!`);
+  if(done)fbText(ok,t.length);else if(hint)say(hint);else if(bad)say(`${t[0].map(pt).join(' + ')} chưa đúng. Con ghép lại 1 lần nữa nhé!`);
   $('#p1').addEventListener('click',e=>playA(q.a,e.currentTarget));
   $$('[data-slot]').forEach(g=>{const f=()=>{const x=+g.dataset.slot;S.put[x]=null;S.sel=x;snap();drawBuild()};g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
   $$('[data-in]').forEach(b=>b.addEventListener('click',async()=>{
@@ -429,7 +432,7 @@ const TALLY={
  tickets:()=>{const r=twoTry(G.rounds.flatMap((R,i)=>R.words.map((w,x)=>{const t=S.rounds[i].t[x];return{n:t.length,ok:t.includes(w.py),txt:`${w.zh}: ${w.py}`,html:`<span class="zh" style="font-size:20px">${esc(w.zh)}</span> (${esc(w.vi)})<br><span class="pyf">${chose(t,w.py)}<br><span class="v">Vé đúng: ${esc(w.py)}</span></span>`}})));r.score=r.score.replace('câu','vé');r.sub=r.sub.replaceAll('câu','vé');return r},
  order:()=>twoTry(S.qs.map((q,i)=>{const t=(S.tries[i]||[]).map(x=>x.join(' ')),key=q.tiles.join(' ');return{n:t.length,ok:t.includes(key),txt:`${q.zh} (${q.vi})`,html:`<b>Câu ${i+1}.</b> ${esc(q.vi)}<br><span class="zh">${chose(t,key)}<br><span class="v">Câu đúng: ${esc(q.zh)}</span></span>`}})),
  words:()=>twoTry(S.qs.map((q,i)=>{const t=S.tries[i]||[],w=q.w,nm=o=>q.m?G.words.find(x=>x.img===o).vi:o;return{n:t.length,ok:t.includes(q.ans),txt:`${w.zh} ${w.py}: ${w.vi}`,html:`<b>Câu ${i+1}.</b> <span class="zh">${esc(w.zh)}</span> <span class="pyf">${esc(w.py)}</span> (${esc(w.vi)})<br>${chose(t.map(nm),nm(q.ans))}<br><span class="v">Đáp án: ${esc(nm(q.ans))}</span>`}})),
- build:()=>{const r=twoTry(S.qs.map((q,i)=>{const t=S.tries[i]||[],key=q.parts.join(' + ');return{n:t.length,ok:t.some(x=>madeOf(q,x)),txt:`${q.zh} = ${key} (${q.word}: ${q.vi})`,html:`<b>Chữ ${i+1}.</b> <span class="zh" style="font-size:24px">${q.zh}</span> <span class="pyf">${esc(q.wpy)}</span> (${esc(q.vi)})<br><span class="zh">${chose(t.map(x=>madeOf(q,x)?key:x.join(' + ')),key)}<br><span class="v">${key} = ${q.zh}</span></span>`}}));r.score=r.score.replace('câu','chữ');r.sub=r.sub.replaceAll('câu','chữ');return r},
+ build:()=>{const r=twoTry(S.qs.map((q,i)=>{const t=S.tries[i]||[],key=q.parts.map(pt).join(' + ');return{n:t.length,ok:t.some(x=>madeOf(q,x)),txt:`${q.zh} = ${key} (${q.word}: ${q.vi})`,html:`<b>Chữ ${i+1}.</b> <span class="zh" style="font-size:24px">${q.zh}</span> <span class="pyf">${esc(q.wpy)}</span> (${esc(q.vi)})<br><span class="zh">${chose(t.map(x=>madeOf(q,x)?key:x.map(pt).join(' + ')),key)}<br><span class="v">${key} = ${q.zh}</span></span>`}}));r.score=r.score.replace('câu','chữ');r.sub=r.sub.replaceAll('câu','chữ');return r},
  memory:()=>{const n=G.rounds.reduce((a,r)=>a+r.pairs.length,0),m=Object.entries(S.mixed).sort((a,b)=>b[1]-a[1]).slice(0,5),info=Object.fromEntries(G.rounds.flatMap(r=>r.pairs.map(p=>[p.zh,p])));
    return{st:Math.max(2,5-Math.max(0,S.miss-2)*.25),score:`${n}/${n} cặp, lật nhầm ${S.miss} lần`,sub:'Chỉ tính nhầm khi con đã từng lật trúng thẻ đó rồi.',wrong:m.map(([w])=>`${w} ${info[w].py} (${info[w].vi})`),body:m.map(([w,k])=>`<div class="err"><span class="zh" style="font-size:22px">${esc(w)}</span> <span class="pyf">${esc(info[w].py)}</span> · ${esc(info[w].vi)} · nhầm ${k} lần</div>`).join('')}}
 };
